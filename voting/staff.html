@@ -1,0 +1,578 @@
+{{define "staff.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ID Verification Portal — BotoHan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/staff.css" />
+</head>
+<body>
+
+  <div class="atm"></div>
+  <div class="atm-grid"></div>
+
+  <!-- ── TOPBAR ── -->
+  <nav class="topbar">
+    <div class="topbar-l">
+      <div class="logo">
+        <div class="logo-sq">B</div>
+        BotoHan
+      </div>
+      <div class="divider-v"></div>
+      <span class="portal-label">ID Verification Portal</span>
+    </div>
+    <div class="topbar-r">
+      <div class="staff-badge">
+        <div class="staff-dot"></div>
+        {{.RoleLabel}}
+      </div>
+      <span class="staff-name-pill">{{.FirstName}} {{.LastName}}</span>
+      <form action="/logout" method="POST" style="display:inline">
+        <button type="submit" class="btn-topbar-logout">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><polyline points="16 17 21 12 16 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          logout
+        </button>
+      </form>
+    </div>
+  </nav>
+
+  <!-- ── LAYOUT ── -->
+  <div class="layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+
+      <div class="sidebar-section">
+        <div class="s-label">Queue Filter</div>
+        <div class="filter-list">
+          <div class="f-item active" data-filter="all" onclick="setFilter('all', this)">
+            <div class="f-left"><div class="f-dot all"></div>All Residents</div>
+            <span class="f-count" id="fc-all">—</span>
+          </div>
+          <div class="f-item" data-filter="pending" onclick="setFilter('pending', this)">
+            <div class="f-left"><div class="f-dot pending"></div>Pending Review</div>
+            <span class="f-count" id="fc-pending">—</span>
+          </div>
+          <div class="f-item" data-filter="verified" onclick="setFilter('verified', this)">
+            <div class="f-left"><div class="f-dot verified"></div>Verified</div>
+            <span class="f-count" id="fc-verified">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="s-divider"></div>
+
+      <div class="sidebar-section">
+        <div class="s-label">Stats</div>
+        <div class="stat-list">
+          <div class="stat-row">
+            <span class="stat-key"><span class="stat-key-dot" style="background:var(--accent)"></span>Verified</span>
+            <span class="stat-val sv-green" id="st-verified">—</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key"><span class="stat-key-dot" style="background:var(--amber)"></span>Pending</span>
+            <span class="stat-val sv-amber" id="st-pending">—</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-key"><span class="stat-key-dot" style="background:rgba(232,234,240,.25)"></span>Total</span>
+            <span class="stat-val sv-muted" id="st-total">—</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- CENTER: QUEUE -->
+    <div class="queue-panel">
+
+      <div class="queue-head">
+        <div class="queue-head-l">
+          <span class="queue-title">Verification Queue</span>
+          <span class="queue-count-badge" id="queueBadge">loading…</span>
+        </div>
+        <div class="search-wrap">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input type="text" id="searchInput" placeholder="Search name or email…" oninput="filterQueue()" />
+        </div>
+      </div>
+
+      <!-- Initial state: spinner while loading -->
+      <div class="queue-list" id="queueList">
+        <div class="q-state">
+          <div class="spinner"></div>
+          <p class="qs-title">Loading residents…</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: DETAIL PANE -->
+    <div class="detail-pane">
+
+      <div class="detail-placeholder" id="detailPlaceholder">
+        <div class="dp-icon">🪪</div>
+        <p class="dp-title">No resident selected</p>
+        <p class="dp-sub">Click a resident from the queue to review their ID documents.</p>
+      </div>
+
+      <div class="detail-view" id="detailView" style="display:none;">
+
+        <div class="dv-head">
+          <div class="dv-head-title">
+            <span id="dvTitle">—</span>
+            <span class="dv-head-id" id="dvId"></span>
+          </div>
+          <button class="btn-close-detail" onclick="closeDetail()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <div class="dv-body">
+
+          <div class="dv-profile">
+            <div class="dv-avatar" id="dvAvatar">?</div>
+            <div class="dv-profile-info">
+              <div class="dv-fullname" id="dvFullName">—</div>
+              <div class="dv-email" id="dvEmail">—</div>
+            </div>
+          </div>
+
+          <div class="dv-fields">
+            <div class="dv-field">
+              <div class="dv-field-key">Date of Birth</div>
+              <div class="dv-field-val" id="dvDob">—</div>
+            </div>
+            <div class="dv-field">
+              <div class="dv-field-key">Gender</div>
+              <div class="dv-field-val" id="dvGender">—</div>
+            </div>
+            <div class="dv-field">
+              <div class="dv-field-key">District</div>
+              <div class="dv-field-val" id="dvDistrict">—</div>
+            </div>
+            <div class="dv-field">
+              <div class="dv-field-key">Registered</div>
+              <div class="dv-field-val" id="dvRegistered">—</div>
+            </div>
+            <div class="dv-field" style="grid-column:1/-1;">
+              <div class="dv-field-key">Address</div>
+              <div class="dv-field-val" id="dvAddress">—</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="dv-section-label">ID Documents</div>
+            <div class="photos-grid" style="margin-top:.5rem;">
+
+              <div class="photo-cell" onclick="openLightbox('front')">
+                <div class="photo-missing" id="photoFrontMissing">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
+                  <span>No photo</span>
+                </div>
+                <img id="photoFrontImg" src="" alt="ID Front" style="display:none;" />
+                <div class="photo-caption">ID Front</div>
+              </div>
+
+              <div class="photo-cell" onclick="openLightbox('back')">
+                <div class="photo-missing" id="photoBackMissing">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
+                  <span>No photo</span>
+                </div>
+                <img id="photoBackImg" src="" alt="ID Back" style="display:none;" />
+                <div class="photo-caption">ID Back</div>
+              </div>
+
+              <div class="photo-cell" onclick="openLightbox('selfie')">
+                <div class="photo-missing" id="photoSelfieMissing">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/></svg>
+                  <span>No photo</span>
+                </div>
+                <img id="photoSelfieImg" src="" alt="Selfie with ID" style="display:none;" />
+                <div class="photo-caption">Selfie w/ ID</div>
+              </div>
+
+            </div>
+          </div>
+
+          <div>
+            <div class="dv-section-label">
+              Reviewer Note
+              <span style="font-size:.58rem;color:var(--muted);font-style:italic;font-family:var(--mono);">optional — saved to audit log</span>
+            </div>
+            <textarea class="notes-textarea" id="reviewNotes" placeholder="Add a note about this decision…" rows="3" style="margin-top:.5rem;"></textarea>
+          </div>
+
+        </div>
+
+        <div class="dv-actions" id="dvActions">
+          <button class="btn-action btn-approve" onclick="confirmAction('approve')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Approve ID
+          </button>
+          <button class="btn-action btn-reject" onclick="confirmAction('reject')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Reject
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /layout -->
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lb-close" onclick="closeLightbox()">✕</button>
+    <img id="lightboxImg" src="" alt="" onclick="event.stopPropagation()" />
+    <p class="lb-caption" id="lightboxCaption"></p>
+  </div>
+
+  <!-- APPROVE MODAL -->
+  <div class="modal-overlay" id="approveModal">
+    <div class="modal-box approve-box">
+      <div class="modal-icon">✅</div>
+      <div class="modal-title">Approve this resident?</div>
+      <p class="modal-sub">You are approving <strong id="approveTargetName">—</strong>. They will be marked as verified and allowed to vote.</p>
+      <div class="modal-btns">
+        <button class="btn-m-cancel" onclick="closeModal('approveModal')">Cancel</button>
+        <button class="btn-m-approve" onclick="submitVerify('approve')">Yes, Approve</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REJECT MODAL -->
+  <div class="modal-overlay" id="rejectModal">
+    <div class="modal-box reject-box">
+      <div class="modal-icon">🚫</div>
+      <div class="modal-title">Reject this submission?</div>
+      <p class="modal-sub">You are rejecting <strong id="rejectTargetName">—</strong>. Their account stays unverified until re-reviewed.</p>
+      <div class="modal-btns">
+        <button class="btn-m-cancel" onclick="closeModal('rejectModal')">Cancel</button>
+        <button class="btn-m-reject" onclick="submitVerify('reject')">Yes, Reject</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap"></div>
+
+  <script>
+    var allResidents   = [];
+    var currentFilter  = 'all';
+    var selectedId     = null;
+    var lightboxPhotos = {};
+    var isLoading      = false;
+
+    // ── Fetch from server ──
+    function loadResidents() {
+      if (isLoading) return;
+      isLoading = true;
+
+      fetch('/staff/residents')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          isLoading = false;
+          if (!data.ok) {
+            showQueueState('⚠️', 'Failed to load', data.error || 'Server returned an error.');
+            document.getElementById('queueBadge').textContent = 'error';
+            return;
+          }
+          allResidents = data.residents || [];
+          rebuildQueue();
+          updateStats();
+        })
+        .catch(function() {
+          isLoading = false;
+          showQueueState('⚠️', 'Connection error', 'Could not reach the server. Retrying in 30s…');
+          document.getElementById('queueBadge').textContent = 'error';
+        });
+    }
+
+    function showQueueState(icon, title, sub) {
+      document.getElementById('queueList').innerHTML =
+        '<div class="q-state">' +
+          '<div class="qs-icon">' + icon + '</div>' +
+          '<p class="qs-title">' + escHtml(title) + '</p>' +
+          '<p class="qs-sub">'   + escHtml(sub)   + '</p>' +
+        '</div>';
+    }
+
+    // ── Build queue ──
+    function rebuildQueue() {
+      var q = document.getElementById('searchInput').value.toLowerCase();
+
+      var filtered = allResidents.filter(function(r) {
+        var matchFilter =
+          currentFilter === 'all' ||
+          (currentFilter === 'pending'  && !r.is_verified) ||
+          (currentFilter === 'verified' &&  r.is_verified);
+
+        var matchSearch = !q ||
+          (r.first_name + ' ' + (r.middle_name || '') + ' ' + r.last_name).toLowerCase().includes(q) ||
+          r.email.toLowerCase().includes(q);
+
+        return matchFilter && matchSearch;
+      });
+
+      // Sidebar counts — always based on full list
+      var cAll      = allResidents.length;
+      var cPending  = allResidents.filter(function(r) { return !r.is_verified; }).length;
+      var cVerified = allResidents.filter(function(r) { return  r.is_verified; }).length;
+      document.getElementById('fc-all').textContent      = cAll;
+      document.getElementById('fc-pending').textContent  = cPending;
+      document.getElementById('fc-verified').textContent = cVerified;
+      document.getElementById('queueBadge').textContent  =
+        filtered.length + ' entr' + (filtered.length === 1 ? 'y' : 'ies');
+
+      // Empty states
+      if (filtered.length === 0) {
+        if (cAll === 0) {
+          showQueueState('👥', 'No residents registered yet', 'Residents will appear here once they sign up.');
+        } else if (currentFilter === 'pending' && cPending === 0) {
+          showQueueState('✅', 'No residents to verify', 'All registered residents have already been reviewed.');
+        } else if (q) {
+          showQueueState('🔍', 'No results found', 'Try a different name or email.');
+        } else {
+          showQueueState('📭', 'Nothing here', 'No residents match this filter.');
+        }
+        return;
+      }
+
+      // Render rows
+      var list = document.getElementById('queueList');
+      list.innerHTML = '';
+      filtered.forEach(function(r) {
+        var row = document.createElement('div');
+        row.className = 'q-row' + (r.id === selectedId ? ' selected' : '');
+        row.dataset.id = r.id;
+
+        var initial  = (r.first_name || '?')[0].toUpperCase();
+        var fullName = r.first_name +
+          (r.middle_name ? ' ' + r.middle_name : '') +
+          ' ' + r.last_name;
+        var statusClass = r.is_verified ? 'st-verified' : 'st-pending';
+        var statusText  = r.is_verified ? 'Verified'   : 'Pending';
+
+        row.innerHTML =
+          '<div class="q-avatar">' + escHtml(initial) + '</div>' +
+          '<div>' +
+            '<div class="q-name">' + escHtml(fullName) + '</div>' +
+            '<div class="q-meta">' + escHtml(r.email) +
+              (r.district ? ' &nbsp;·&nbsp; ' + escHtml(r.district) : '') +
+            '</div>' +
+          '</div>' +
+          '<span class="status-tag ' + statusClass + '">' + statusText + '</span>';
+
+        row.onclick = function() { selectResident(r); };
+        list.appendChild(row);
+      });
+    }
+
+    function updateStats() {
+      var cV = allResidents.filter(function(r) { return  r.is_verified; }).length;
+      var cP = allResidents.filter(function(r) { return !r.is_verified; }).length;
+      document.getElementById('st-verified').textContent = cV;
+      document.getElementById('st-pending').textContent  = cP;
+      document.getElementById('st-total').textContent    = allResidents.length;
+    }
+
+    function setFilter(f, el) {
+      currentFilter = f;
+      document.querySelectorAll('.f-item').forEach(function(i) { i.classList.remove('active'); });
+      el.classList.add('active');
+      rebuildQueue();
+    }
+
+    function filterQueue() { rebuildQueue(); }
+
+    // ── Select resident ──
+    function selectResident(r) {
+      selectedId = r.id;
+      document.querySelectorAll('.q-row').forEach(function(row) {
+        row.classList.toggle('selected', parseInt(row.dataset.id) === r.id);
+      });
+
+      document.getElementById('detailPlaceholder').style.display = 'none';
+      document.getElementById('detailView').style.display = 'flex';
+
+      var fullName = r.first_name +
+        (r.middle_name ? ' ' + r.middle_name : '') +
+        ' ' + r.last_name;
+
+      document.getElementById('dvTitle').textContent    = fullName;
+      document.getElementById('dvId').textContent       = '#' + r.id;
+      document.getElementById('dvAvatar').textContent   = (r.first_name || '?')[0].toUpperCase();
+      document.getElementById('dvFullName').textContent = fullName;
+      document.getElementById('dvEmail').textContent    = r.email    || '—';
+      document.getElementById('dvDob').textContent      = r.dob      || '—';
+      document.getElementById('dvGender').textContent   = r.gender   || '—';
+      document.getElementById('dvDistrict').textContent = r.district || '—';
+      document.getElementById('dvAddress').textContent  = r.address  || '—';
+      document.getElementById('dvRegistered').textContent =
+        r.created_at ? r.created_at.split('T')[0] : '—';
+      document.getElementById('reviewNotes').value = '';
+
+      setPhoto('photoFrontImg',  'photoFrontMissing',  r.id_photo_path,        'front',  'ID Front');
+      setPhoto('photoBackImg',   'photoBackMissing',   r.id_photo_back_path,   'back',   'ID Back');
+      setPhoto('photoSelfieImg', 'photoSelfieMissing', r.id_photo_selfie_path, 'selfie', 'Selfie with ID');
+
+      var actions = document.getElementById('dvActions');
+      if (r.is_verified) {
+        actions.innerHTML =
+          '<div class="already-tag">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+            'Resident is already verified.' +
+          '</div>';
+      } else {
+        actions.innerHTML =
+          '<button class="btn-action btn-approve" onclick="confirmAction(\'approve\')">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+            'Approve ID</button>' +
+          '<button class="btn-action btn-reject" onclick="confirmAction(\'reject\')">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+            'Reject</button>';
+      }
+    }
+
+    function setPhoto(imgId, missingId, path, key, label) {
+      var img     = document.getElementById(imgId);
+      var missing = document.getElementById(missingId);
+      if (path) {
+        img.src = '/uploads/ids/' + path;
+        img.style.display = 'block';
+        missing.style.display = 'none';
+        lightboxPhotos[key] = { src: '/uploads/ids/' + path, label: label };
+      } else {
+        img.style.display = 'none';
+        missing.style.display = 'flex';
+        lightboxPhotos[key] = null;
+      }
+    }
+
+    function closeDetail() {
+      selectedId = null;
+      document.querySelectorAll('.q-row').forEach(function(r) { r.classList.remove('selected'); });
+      document.getElementById('detailPlaceholder').style.display = 'flex';
+      document.getElementById('detailView').style.display = 'none';
+    }
+
+    // ── Lightbox ──
+    function openLightbox(key) {
+      var p = lightboxPhotos[key];
+      if (!p) return;
+      document.getElementById('lightboxImg').src = p.src;
+      document.getElementById('lightboxCaption').textContent = p.label;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    // ── Modals ──
+    var pendingAction = null;
+
+    function confirmAction(action) {
+      if (!selectedId) return;
+      var r = allResidents.find(function(x) { return x.id === selectedId; });
+      if (!r) return;
+      pendingAction = action;
+      var fullName = r.first_name + ' ' + r.last_name;
+      if (action === 'approve') {
+        document.getElementById('approveTargetName').textContent = fullName;
+        openModal('approveModal');
+      } else {
+        document.getElementById('rejectTargetName').textContent = fullName;
+        openModal('rejectModal');
+      }
+    }
+
+    function openModal(id)  { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // ── Submit verify ──
+    function submitVerify(action) {
+      closeModal('approveModal');
+      closeModal('rejectModal');
+      if (!selectedId) return;
+
+      var note = document.getElementById('reviewNotes').value.trim();
+      var body = new URLSearchParams();
+      body.append('resident_id', String(selectedId));
+      body.append('action', action);
+      body.append('note', note);
+
+      fetch('/staff/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data.ok) { showToast('error', data.error || 'Action failed.'); return; }
+
+        showToast('success', action === 'approve'
+          ? 'Resident approved successfully.'
+          : 'Submission rejected.');
+
+        // Patch local data without a full reload
+        allResidents = allResidents.map(function(r) {
+          if (r.id === selectedId) {
+            return Object.assign({}, r, { is_verified: action === 'approve' });
+          }
+          return r;
+        });
+
+        var prevId = selectedId;
+        closeDetail();
+        rebuildQueue();
+        updateStats();
+
+        // Re-select so user sees updated state
+        var updated = allResidents.find(function(r) { return r.id === prevId; });
+        if (updated) selectResident(updated);
+      })
+      .catch(function() {
+        showToast('error', 'Network error. Please try again.');
+      });
+    }
+
+    // ── Toast ──
+    function showToast(type, msg) {
+      var wrap = document.getElementById('toastWrap');
+      var t = document.createElement('div');
+      t.className = 'toast t-' + type;
+      t.innerHTML = '<div class="toast-dot"></div>' + escHtml(msg);
+      wrap.appendChild(t);
+      setTimeout(function() {
+        t.style.transition = 'opacity .3s';
+        t.style.opacity = '0';
+        setTimeout(function() { if (t.parentNode) wrap.removeChild(t); }, 320);
+      }, 3500);
+    }
+
+    function escHtml(str) {
+      return String(str || '')
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeModal('approveModal');
+        closeModal('rejectModal');
+      }
+    });
+
+    // Load on init, then auto-refresh every 30s
+    loadResidents();
+    setInterval(loadResidents, 30000);
+  </script>
+
+</body>
+</html>
+{{end}}

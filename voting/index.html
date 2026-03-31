@@ -1,0 +1,432 @@
+{{define "index.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BotoHan — Municipal Voting System</title>
+  <link rel="stylesheet" href="/static/style.css?v=3" />
+  <style>
+/* ── Landing page sections (inline to bypass any cache) ─────── */
+.page-section{padding:6rem 2rem 5rem;position:relative;z-index:1}
+.lp-alt{background:var(--clr-surface);border-top:1px solid var(--clr-border);border-bottom:1px solid var(--clr-border)}
+.section-container{max-width:860px;margin:0 auto}
+.sec-label{display:inline-flex;align-items:center;gap:.45rem;font-family:var(--font-display);font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--clr-accent);margin-bottom:.75rem}
+.sec-label-dot{width:6px;height:6px;border-radius:50%;background:var(--clr-accent);display:inline-block;flex-shrink:0}
+.sec-title{font-family:var(--font-display);font-size:clamp(1.9rem,4vw,2.75rem);font-weight:800;letter-spacing:-.025em;margin-bottom:.6rem;line-height:1.1}
+.sec-sub{color:var(--clr-muted);font-size:.95rem;max-width:520px;margin-bottom:2.25rem;line-height:1.7}
+.lp-skeleton{display:flex;flex-direction:column;gap:.9rem;padding:2rem;background:var(--clr-surface2);border:1px solid var(--clr-border);border-radius:20px}
+.lp-skel-line{height:13px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.04) 0%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.04) 100%);background-size:200% 100%;animation:lpShimmer 1.5s ease-in-out infinite}
+.w40{width:40%}.w50{width:50%}.w60{width:60%}.w80{width:80%}
+@keyframes lpShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.lp-empty-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.7rem;padding:3.5rem 2rem;background:var(--clr-surface2);border:1px dashed rgba(255,255,255,.1);border-radius:20px}
+.lp-empty-icon{font-size:2.4rem;line-height:1;margin-bottom:.2rem}
+.lp-empty-card h3{font-family:var(--font-display);font-size:1.1rem;font-weight:700}
+.lp-empty-card p{color:var(--clr-muted);font-size:.875rem;max-width:380px;line-height:1.65}
+.lp-empty-card a{color:var(--clr-accent);text-decoration:underline;text-underline-offset:3px}
+.lp-live-card{background:var(--clr-surface2);border:1px solid rgba(79,255,176,.2);border-radius:20px;overflow:hidden;position:relative}
+.lp-live-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 65% 50% at 90% 0%,rgba(79,255,176,.055) 0%,transparent 65%);pointer-events:none}
+.lp-live-head{padding:1.75rem 2rem 1.5rem;border-bottom:1px solid var(--clr-border);display:flex;align-items:flex-start;gap:1.25rem;flex-wrap:wrap}
+.lp-live-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.28rem .8rem;background:rgba(79,255,176,.08);border:1px solid rgba(79,255,176,.25);border-radius:99px;font-family:var(--font-display);font-size:.66rem;font-weight:700;letter-spacing:.1em;color:var(--clr-accent);text-transform:uppercase;flex-shrink:0;margin-top:.25rem}
+.lp-live-badge .pulse-dot{width:6px;height:6px}
+.lp-live-info{flex:1}
+.lp-live-title{font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin-bottom:.2rem;line-height:1.2}
+.lp-live-closes{color:var(--clr-muted);font-size:.82rem}
+.lp-live-total{text-align:right;flex-shrink:0}
+.lp-total-num{display:block;font-family:var(--font-display);font-size:2rem;font-weight:800;color:var(--clr-accent);line-height:1}
+.lp-total-label{font-size:.68rem;color:var(--clr-muted);text-transform:uppercase;letter-spacing:.08em}
+.lp-positions{padding:1.5rem 2rem 1rem;display:flex;flex-direction:column;gap:2rem}
+.lp-positions-pad{padding:1.5rem 2rem 1.25rem}
+.lp-pos-label{font-family:var(--font-display);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--clr-muted);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--clr-border)}
+.lp-cand{margin-bottom:1rem}
+.lp-cand-row{display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem}
+.lp-avatar{width:28px;height:28px;border-radius:7px;background:rgba(79,255,176,.07);border:1px solid rgba(79,255,176,.15);display:grid;place-items:center;font-family:var(--font-display);font-size:.78rem;font-weight:800;color:var(--clr-accent);flex-shrink:0}
+.lp-avatar-win{background:rgba(79,255,176,.12);border-color:rgba(79,255,176,.35)}
+.lp-crown{font-size:.85rem;line-height:1;flex-shrink:0}
+.lp-rank{width:18px;height:18px;display:grid;place-items:center;font-size:.68rem;font-weight:700;color:var(--clr-muted);flex-shrink:0}
+.lp-cand-name{font-size:.9rem;font-weight:500;flex:1}
+.lp-cand-votes{font-family:var(--font-display);font-size:.8rem;font-weight:700}
+.lp-cand-pct{font-size:.75rem;color:var(--clr-muted);min-width:40px;text-align:right}
+.lp-bar-track{height:5px;background:rgba(255,255,255,.05);border-radius:99px;overflow:hidden}
+.lp-winner .lp-bar-track{height:7px}
+.lp-bar-fill{height:100%;width:0;border-radius:99px;background:var(--clr-accent);transition:width 1s cubic-bezier(.16,1,.3,1)}
+.lp-bar-win{background:linear-gradient(90deg,var(--clr-accent) 0%,#a7ffda 100%);box-shadow:0 0 8px rgba(79,255,176,.4)}
+.lp-refresh-note{font-size:.7rem;color:var(--clr-muted);text-align:right;padding:.75rem 2rem 1.25rem;border-top:1px solid var(--clr-border);opacity:.55}
+.lp-past-card{background:var(--clr-surface2);border:1px solid var(--clr-border);border-radius:20px;overflow:hidden;position:relative;margin-bottom:1.5rem}
+.lp-past-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 40% at 10% 0%,rgba(37,99,235,.05) 0%,transparent 65%);pointer-events:none}
+.lp-past-head{padding:1.75rem 2rem 1.5rem;border-bottom:1px solid var(--clr-border);display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.lp-past-title{font-family:var(--font-display);font-size:1.15rem;font-weight:700;margin-bottom:.2rem}
+.lp-past-date{font-size:.8rem;color:var(--clr-muted)}
+.lp-past-total{text-align:right}
+.lp-past-num{display:block;font-family:var(--font-display);font-size:1.7rem;font-weight:800;color:var(--clr-accent3);line-height:1}
+.lp-past-tlabel{font-size:.67rem;color:var(--clr-muted);text-transform:uppercase;letter-spacing:.08em}
+.lp-about-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:3.5rem;align-items:start}
+.lp-about-main p{color:var(--clr-muted);font-size:.95rem;line-height:1.8;margin-bottom:1.15rem}
+.lp-about-main p:last-child{margin-bottom:0}
+.lp-about-cards{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.lp-about-card{background:var(--clr-surface2);border:1px solid var(--clr-border);border-radius:16px;padding:1.25rem;transition:border-color .25s,transform .25s cubic-bezier(.16,1,.3,1)}
+.lp-about-card:hover{border-color:rgba(79,255,176,.2);transform:translateY(-3px)}
+.lp-card-icon{font-size:1.35rem;line-height:1;margin-bottom:.6rem}
+.lp-about-card h4{font-family:var(--font-display);font-size:.87rem;font-weight:700;margin-bottom:.4rem}
+.lp-about-card p{font-size:.78rem;color:var(--clr-muted);line-height:1.6}
+@media(max-width:768px){
+  .page-section{padding:4rem 1.5rem 3.5rem}
+  .lp-live-head{flex-direction:column;gap:.75rem}
+  .lp-live-total{text-align:left}
+  .lp-past-head{flex-direction:column}
+  .lp-past-total{text-align:left}
+  .lp-about-grid{grid-template-columns:1fr;gap:2rem}
+  .lp-about-cards{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){.lp-about-cards{grid-template-columns:1fr}}
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="bg-blob blob-3"></div>
+
+  <!-- ─── NAVBAR ──────────────────────────────────────────────── -->
+  <nav class="navbar" id="navbar">
+    <a href="/" class="nav-logo">
+      <span class="logo-mark">B</span>
+      <span class="logo-text">otoHan</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#elections" class="nav-anchor">Elections</a></li>
+      <li><a href="#results" class="nav-anchor">Results</a></li>
+      <li><a href="#about" class="nav-anchor">About</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="/login" class="btn btn-ghost">Log In</a>
+      <a href="/register" class="btn btn-primary">Register</a>
+    </div>
+    <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ─── HERO ────────────────────────────────────────────────── -->
+  <section class="hero" id="home">
+    <div class="hero-eyebrow reveal-fade">
+      <span class="pulse-dot"></span>
+      <span>Municipal Digital Voting Platform</span>
+    </div>
+    <h1 class="hero-title">
+      <span class="line reveal-line">Your Voice,</span>
+      <span class="line reveal-line delay-1">Your Vote.</span>
+    </h1>
+    <p class="hero-sub reveal-fade delay-2">
+      A secure, transparent, and modern voting management system
+      built for Philippine municipalities — elect your officials
+      with confidence.
+    </p>
+    <div class="hero-cta reveal-fade delay-3">
+      <a href="/register" class="btn btn-primary btn-lg">
+        <span>Get Started</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <a href="/login" class="btn btn-outline btn-lg">Log In</a>
+    </div>
+    <div class="hero-badges reveal-fade delay-4">
+      <div class="badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        Secure &amp; Encrypted
+      </div>
+      <div class="badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Real-time Results
+      </div>
+      <div class="badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/></svg>
+        Resident Verified
+      </div>
+    </div>
+    <div class="hero-scroll-hint reveal-fade delay-5">
+      <div class="scroll-line"></div>
+      <span>Scroll to explore</span>
+    </div>
+  </section>
+
+  <!-- ─── MARQUEE ─────────────────────────────────────────────── -->
+  <div class="marquee-wrapper">
+    <div class="marquee-track">
+      <span>Transparent Voting</span><span class="dot">•</span>
+      <span>Municipal Elections</span><span class="dot">•</span>
+      <span>Elect Your Mayor</span><span class="dot">•</span>
+      <span>Digital Ballots</span><span class="dot">•</span>
+      <span>Verified Voters</span><span class="dot">•</span>
+      <span>Live Results</span><span class="dot">•</span>
+      <span>Transparent Voting</span><span class="dot">•</span>
+      <span>Municipal Elections</span><span class="dot">•</span>
+      <span>Elect Your Mayor</span><span class="dot">•</span>
+      <span>Digital Ballots</span><span class="dot">•</span>
+      <span>Verified Voters</span><span class="dot">•</span>
+      <span>Live Results</span><span class="dot">•</span>
+    </div>
+  </div>
+
+  <!-- ─── ELECTIONS ────────────────────────────────────────────── -->
+  <section class="page-section" id="elections">
+    <div class="section-container">
+      <div class="sec-label">
+        <span class="sec-label-dot"></span>
+        Elections
+      </div>
+      <h2 class="sec-title">Current Status</h2>
+      <p class="sec-sub">See whether an election is currently underway or check back when voting opens.</p>
+      <div id="electionStatus">
+        <div class="lp-skeleton">
+          <div class="lp-skel-line w60"></div>
+          <div class="lp-skel-line w40"></div>
+          <div class="lp-skel-line w80"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── RESULTS ─────────────────────────────────────────────── -->
+  <section class="page-section lp-alt" id="results">
+    <div class="section-container">
+      <div class="sec-label">
+        <span class="sec-label-dot"></span>
+        Results
+      </div>
+      <h2 class="sec-title">Past Elections</h2>
+      <p class="sec-sub">Final vote counts and standings from completed municipal elections.</p>
+      <div id="resultsWrap">
+        <div class="lp-skeleton">
+          <div class="lp-skel-line w60"></div>
+          <div class="lp-skel-line w80"></div>
+          <div class="lp-skel-line w50"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── ABOUT ────────────────────────────────────────────────── -->
+  <section class="page-section" id="about">
+    <div class="section-container">
+      <div class="sec-label">
+        <span class="sec-label-dot"></span>
+        About
+      </div>
+      <h2 class="sec-title">What is BotoHan?</h2>
+      <div class="lp-about-grid">
+        <div class="lp-about-main">
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+          <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+          <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+        </div>
+        <div class="lp-about-cards">
+          <div class="lp-about-card">
+            <div class="lp-card-icon">🗳️</div>
+            <h4>Digital Ballots</h4>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nemo enim ipsam voluptatem quia voluptas sit aspernatur.</p>
+          </div>
+          <div class="lp-about-card">
+            <div class="lp-card-icon">🔒</div>
+            <h4>Resident Verified</h4>
+            <p>Ut labore et dolore magnam aliquam quaerat voluptatem. Ut enim ad minima veniam quis nostrum exercitationem ullam.</p>
+          </div>
+          <div class="lp-about-card">
+            <div class="lp-card-icon">📊</div>
+            <h4>Live Transparency</h4>
+            <p>Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur.</p>
+          </div>
+          <div class="lp-about-card">
+            <div class="lp-card-icon">🇵🇭</div>
+            <h4>Made for Municipalities</h4>
+            <p>At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ───────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a href="/" class="nav-logo">
+        <span class="logo-mark">B</span>
+        <span class="logo-text">otoHan</span>
+      </a>
+      <p class="footer-copy">© 2025 BotoHan. Made in the Philippines 🇵🇭</p>
+      <div class="footer-links">
+        <a href="#about">About</a>
+        <a href="#elections">Elections</a>
+        <a href="#results">Results</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Hamburger
+  document.getElementById('hamburger').addEventListener('click', () => {
+    document.querySelector('.nav-links').classList.toggle('open');
+    document.querySelector('.nav-actions').classList.toggle('open');
+  });
+
+  document.querySelectorAll('.nav-anchor').forEach(a => {
+    a.addEventListener('click', () => {
+      document.querySelector('.nav-links').classList.remove('open');
+      document.querySelector('.nav-actions').classList.remove('open');
+    });
+  });
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // Elections
+  async function loadElection() {
+    const wrap = document.getElementById('electionStatus');
+    try {
+      const res = await fetch('/api/election-live');
+      const data = await res.json();
+      if (!data.active) {
+        wrap.innerHTML = `
+          <div class="lp-empty-card">
+            <div class="lp-empty-icon">🗳️</div>
+            <h3>No Active Election</h3>
+            <p>There is no election currently in progress. Check back when voting opens or <a href="/register">register now</a> to be ready.</p>
+          </div>`;
+        return;
+      }
+      const e = data.election;
+      const endDate = new Date(e.end_at);
+      const formatted = endDate.toLocaleDateString('en-PH', { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' });
+      let posHTML = '';
+      (data.positions || []).forEach(pos => {
+        const bars = pos.candidates.map(c => `
+          <div class="lp-cand">
+            <div class="lp-cand-row">
+              <div class="lp-avatar">${c.full_name.charAt(0)}</div>
+              <span class="lp-cand-name">${c.full_name}</span>
+              <span class="lp-cand-votes">${c.vote_count} vote${c.vote_count !== 1 ? 's' : ''}</span>
+              <span class="lp-cand-pct">${c.percent.toFixed(1)}%</span>
+            </div>
+            <div class="lp-bar-track"><div class="lp-bar-fill" data-pct="${c.percent}"></div></div>
+          </div>`).join('');
+        posHTML += `
+          <div class="lp-position">
+            <p class="lp-pos-label">${pos.position}</p>
+            ${bars}
+          </div>`;
+      });
+      wrap.innerHTML = `
+        <div class="lp-live-card">
+          <div class="lp-live-head">
+            <div class="lp-live-badge"><span class="pulse-dot"></span> Live</div>
+            <div class="lp-live-info">
+              <h3 class="lp-live-title">${e.title}</h3>
+              <p class="lp-live-closes">Closes ${formatted}</p>
+            </div>
+            <div class="lp-live-total">
+              <span class="lp-total-num">${e.total_votes}</span>
+              <span class="lp-total-label">Votes Cast</span>
+            </div>
+          </div>
+          <div class="lp-positions">${posHTML}</div>
+          <p class="lp-refresh-note">Refreshes every 10 seconds.</p>
+        </div>`;
+      setTimeout(() => {
+        wrap.querySelectorAll('.lp-bar-fill[data-pct]').forEach(b => {
+          b.style.width = b.dataset.pct + '%';
+        });
+      }, 80);
+    } catch(err) {
+      wrap.innerHTML = `<div class="lp-empty-card"><p>Could not load election status.</p></div>`;
+    }
+  }
+
+  loadElection();
+  setInterval(loadElection, 10000);
+
+  // Results
+  async function loadResults() {
+    const wrap = document.getElementById('resultsWrap');
+    try {
+      const res = await fetch('/api/past-results');
+      const data = await res.json();
+      if (!data.ok || !data.elections || data.elections.length === 0) {
+        wrap.innerHTML = `
+          <div class="lp-empty-card">
+            <div class="lp-empty-icon">📊</div>
+            <h3>No Results Yet</h3>
+            <p>Past election results will appear here once an election has concluded.</p>
+          </div>`;
+        return;
+      }
+      let html = '';
+      data.elections.forEach(elec => {
+        const formatted = new Date(elec.end_at).toLocaleDateString('en-PH', { year:'numeric', month:'long', day:'numeric' });
+        let posHTML = '';
+        (elec.positions || []).forEach(pos => {
+          const bars = pos.candidates.map((c, ci) => `
+            <div class="lp-cand ${ci === 0 ? 'lp-winner' : ''}">
+              <div class="lp-cand-row">
+                ${ci === 0 ? '<span class="lp-crown">👑</span>' : `<span class="lp-rank">${ci + 1}</span>`}
+                <div class="lp-avatar ${ci === 0 ? 'lp-avatar-win' : ''}">${c.full_name.charAt(0)}</div>
+                <span class="lp-cand-name">${c.full_name}</span>
+                <span class="lp-cand-votes">${c.vote_count.toLocaleString()} votes</span>
+                <span class="lp-cand-pct">${c.percent.toFixed(1)}%</span>
+              </div>
+              <div class="lp-bar-track"><div class="lp-bar-fill ${ci === 0 ? 'lp-bar-win' : ''}" data-pct="${c.percent}"></div></div>
+            </div>`).join('');
+          posHTML += `
+            <div class="lp-position">
+              <p class="lp-pos-label">${pos.position}</p>
+              ${bars}
+            </div>`;
+        });
+        html += `
+          <div class="lp-past-card">
+            <div class="lp-past-head">
+              <div>
+                <h3 class="lp-past-title">${elec.title}</h3>
+                <p class="lp-past-date">Ended ${formatted}</p>
+              </div>
+              <div class="lp-past-total">
+                <span class="lp-past-num">${elec.total_votes.toLocaleString()}</span>
+                <span class="lp-past-tlabel">Total Votes</span>
+              </div>
+            </div>
+            <div class="lp-positions lp-positions-pad">${posHTML}</div>
+          </div>`;
+      });
+      wrap.innerHTML = html;
+      setTimeout(() => {
+        wrap.querySelectorAll('.lp-bar-fill[data-pct]').forEach(b => {
+          b.style.width = b.dataset.pct + '%';
+        });
+      }, 80);
+    } catch(err) {
+      wrap.innerHTML = `<div class="lp-empty-card"><p>Could not load results.</p></div>`;
+    }
+  }
+
+  loadResults();
+  </script>
+</body>
+</html>
+{{end}}

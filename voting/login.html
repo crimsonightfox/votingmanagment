@@ -1,0 +1,512 @@
+{{define "login.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log In — BotoHan</title>
+  <link rel="stylesheet" href="/static/login.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Field error — inline, no layout shift ── */
+    .field-error {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .76rem;
+      color: var(--clr-error);
+      min-height: 1.15em;
+      line-height: 1.4;
+      margin-top: .3rem;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity .22s ease, transform .22s ease;
+      pointer-events: none;
+    }
+    .field-error.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .field-error svg { flex-shrink: 0; }
+
+    /* ── Input shake on error ── */
+    @keyframes inputShake {
+      0%, 100% { transform: translateX(0); }
+      20%       { transform: translateX(-5px); }
+      40%       { transform: translateX(5px); }
+      60%       { transform: translateX(-3px); }
+      80%       { transform: translateX(3px); }
+    }
+    .input-shake { animation: inputShake .35s ease; }
+
+    /* ── Character counter ── */
+    .char-counter {
+      font-size: .7rem;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--clr-muted);
+      text-align: right;
+      margin-top: .2rem;
+      opacity: 0;
+      transition: opacity .2s;
+      pointer-events: none;
+      letter-spacing: .01em;
+    }
+    .char-counter.visible { opacity: 1; }
+    .char-counter.warn    { color: var(--clr-error); }
+    .char-counter.almost  { color: #fbbf24; }
+
+    /* ── Input invalid state ── */
+    input.input-invalid {
+      border-color: rgba(248,113,113,.55) !important;
+      box-shadow: 0 0 0 3px rgba(248,113,113,.08) !important;
+    }
+
+    /* ── Banner alert ── */
+    .alert {
+      display: none;
+      align-items: flex-start;
+      gap: .65rem;
+      padding: .85rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: .86rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid;
+      line-height: 1.5;
+      animation: alertSlideIn .3s cubic-bezier(.16,1,.3,1) both;
+    }
+    .alert.show { display: flex; }
+    .alert svg { flex-shrink: 0; margin-top: .15em; }
+
+    @keyframes alertSlideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .alert-success {
+      background: rgba(79,255,176,.07);
+      border-color: rgba(79,255,176,.2);
+      color: var(--clr-accent);
+    }
+    .alert-error {
+      background: rgba(248,113,113,.07);
+      border-color: rgba(248,113,113,.2);
+      color: var(--clr-error);
+    }
+
+    /* ── Submit loading state ── */
+    .btn-submit .btn-spinner {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(6,9,15,.3);
+      border-top-color: #06090f;
+      border-radius: 50%;
+      animation: btnSpin .65s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes btnSpin { to { transform: rotate(360deg); } }
+    .btn-submit.loading .btn-text { display: none; }
+    .btn-submit.loading .btn-arrow { display: none; }
+    .btn-submit.loading .btn-spinner { display: block; }
+    .btn-submit.loading { pointer-events: none; opacity: .85; }
+  </style>
+</head>
+<body>
+
+  <!-- Background -->
+  <div class="bg-grid"></div>
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <!-- ─── NAVBAR ──────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <a href="/" class="nav-logo">
+      <span class="logo-mark">B</span>
+      <span class="logo-text">otoHan</span>
+    </a>
+    <a href="/register" class="nav-register-hint">
+      No account yet? <span>Register →</span>
+    </a>
+  </nav>
+
+  <!-- ─── PAGE LAYOUT ─────────────────────────────────────────── -->
+  <main class="page-layout">
+
+    <!-- Left panel -->
+    <aside class="brand-panel reveal-fade">
+      <div class="brand-content">
+        <div class="brand-icon">🗳️</div>
+        <h2>Welcome back<br/>to BotoHan.</h2>
+        <p>Log in to access your voter dashboard, check active elections, and cast your vote securely.</p>
+
+        <div class="brand-status">
+          <div class="status-dot"></div>
+          <span>Voting system is <strong>online</strong></span>
+        </div>
+
+        <ul class="brand-features">
+          <li><span class="feat-dot"></span><span>Your account must be verified by a RVO before you can vote.</span></li>
+          <li><span class="feat-dot"></span><span>If you haven't registered yet, create an account first.</span></li>
+          <li><span class="feat-dot"></span><span>Contact your office if you have trouble accessing your account.</span></li>
+        </ul>
+      </div>
+      <div class="brand-footer">
+        <a href="/" class="back-link">← Back to home</a>
+      </div>
+    </aside>
+
+    <!-- Right panel — form -->
+    <section class="form-panel">
+      <div class="form-card reveal-fade delay-1">
+
+        <div class="form-header">
+          <h1>Log in to your account</h1>
+          <p>Enter the email and password you used when registering.</p>
+        </div>
+
+        <!-- ── Success banner ── -->
+        <div class="alert alert-success" id="successAlert">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><polyline points="22 4 12 14.01 9 11.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Registration successful! Your account is pending verification by a admin.</span>
+        </div>
+
+        <!-- ── Error banner ── -->
+        <div class="alert alert-error" id="errorAlert">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span id="errorMsg"></span>
+        </div>
+
+        <form class="login-form" action="/login" method="POST" id="loginForm" novalidate>
+
+          <!-- ── Email ── -->
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="juan@email.com"
+              autocomplete="email"
+              maxlength="254"
+              required
+            />
+            <!-- char counter only shown when typing -->
+            <div class="char-counter" id="counter-email">0 / 254</div>
+            <span class="field-error" id="err-email">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span class="field-error-text"></span>
+            </span>
+          </div>
+
+          <!-- ── Password ── -->
+          <div class="form-group">
+            <div class="label-row">
+              <label for="password">Password</label>
+              <a href="/forgot-password" class="forgot-link">Forgot password?</a>
+            </div>
+            <div class="input-password-wrapper">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                maxlength="16"
+                required
+              />
+              <input
+                type="text"
+                id="passwordText"
+                placeholder="Enter your password"
+                autocomplete="off"
+                maxlength="16"
+                style="display:none;"
+              />
+              <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password">
+                <svg id="eyeShow" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="1.5"/>
+                  <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+                <svg id="eyeHide" width="16" height="16" viewBox="0 0 24 24" fill="none" style="display:none;">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="char-counter" id="counter-password">0 / 16</div>
+            <span class="field-error" id="err-password">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span class="field-error-text"></span>
+            </span>
+          </div>
+
+          <!-- ── Submit ── -->
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <span class="btn-text">Log In</span>
+            <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="btn-spinner"></div>
+          </button>
+
+        </form>
+
+        <div class="divider"><span>or</span></div>
+
+        <p class="form-footer-note">
+          Don't have an account? <a href="/register">Register here</a>
+        </p>
+
+        <div style="margin-top:1rem;text-align:center;">
+          <a href="/candidate/register" style="
+            display:inline-flex;align-items:center;gap:.5rem;
+            padding:.6rem 1.4rem;
+            border:1px solid rgba(167,139,250,.3);
+            border-radius:48px;
+            background:rgba(167,139,250,.06);
+            color:#a78bfa;
+            font-size:.83rem;font-weight:600;
+            transition:background .2s,border-color .2s,transform .2s;
+            text-decoration:none;
+          "
+          onmouseover="this.style.background='rgba(167,139,250,.12)';this.style.borderColor='rgba(167,139,250,.5)';this.style.transform='translateY(-1px)'"
+          onmouseout="this.style.background='rgba(167,139,250,.06)';this.style.borderColor='rgba(167,139,250,.3)';this.style.transform=''">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            File as a Candidate?
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+  // ══════════════════════════════════════════
+  // CONFIG — limits & rules per field
+  // ══════════════════════════════════════════
+  const FIELDS = {
+    email: {
+      maxLen:    254,
+      noSpaces:  true,
+      label:     'Email address',
+      rules: [
+        { test: v => v.length > 0,                            msg: 'Email is required.'                        },
+        { test: v => v.length >= 5,                           msg: 'Email is too short.'                       },
+        { test: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),   msg: 'That doesn\'t look like a valid email.'    },
+      ]
+    },
+    password: {
+      maxLen:    16,
+      noSpaces:  true,
+      label:     'Password',
+      showCounter: true,
+      rules: [
+        { test: v => v.length > 0,    msg: 'Password is required.'                   },
+        { test: v => v.length >= 8,   msg: 'Password must be at least 8 characters.' },
+      ]
+    }
+  };
+
+  // ══════════════════════════════════════════
+  // HELPERS
+  // ══════════════════════════════════════════
+  function getInput(id) {
+    return document.getElementById(id);
+  }
+
+  function showFieldError(fieldId, msg) {
+    const el = document.getElementById('err-' + fieldId);
+    if (!el) return;
+    el.querySelector('.field-error-text').textContent = msg;
+    el.classList.add('visible');
+
+    // Shake the relevant input(s)
+    const inputs = fieldId === 'password'
+      ? [getInput('password'), getInput('passwordText')]
+      : [getInput(fieldId)];
+    inputs.forEach(inp => {
+      if (!inp) return;
+      inp.classList.add('input-invalid');
+      inp.classList.remove('input-shake');
+      void inp.offsetWidth; // reflow to restart animation
+      inp.classList.add('input-shake');
+      inp.addEventListener('animationend', () => inp.classList.remove('input-shake'), { once: true });
+    });
+  }
+
+  function clearFieldError(fieldId) {
+    const el = document.getElementById('err-' + fieldId);
+    if (!el) return;
+    el.classList.remove('visible');
+
+    const inputs = fieldId === 'password'
+      ? [getInput('password'), getInput('passwordText')]
+      : [getInput(fieldId)];
+    inputs.forEach(inp => { if (inp) inp.classList.remove('input-invalid'); });
+  }
+
+  function validateField(fieldId, value) {
+    const cfg = FIELDS[fieldId];
+    if (!cfg) return true;
+    for (const rule of cfg.rules) {
+      if (!rule.test(value)) { showFieldError(fieldId, rule.msg); return false; }
+    }
+    clearFieldError(fieldId);
+    return true;
+  }
+
+  // ══════════════════════════════════════════
+  // CHARACTER COUNTER
+  // ══════════════════════════════════════════
+  function updateCounter(fieldId, len) {
+    const cfg = FIELDS[fieldId];
+    if (!cfg || !cfg.showCounter) return;
+    const el = document.getElementById('counter-' + fieldId);
+    if (!el) return;
+    const max = cfg.maxLen;
+    el.textContent = len + ' / ' + max;
+    el.classList.toggle('visible', len > 0);
+    el.classList.remove('warn', 'almost');
+    if (len >= max)             el.classList.add('warn');
+    else if (len >= max * 0.85) el.classList.add('almost');
+  }
+
+  // ══════════════════════════════════════════
+  // SPACE BLOCKING + MAXLENGTH ENFORCEMENT
+  // ══════════════════════════════════════════
+  function attachInputBehavior(input, fieldId) {
+    const cfg = FIELDS[fieldId];
+    if (!cfg) return;
+
+    // Block spaces on keydown
+    if (cfg.noSpaces) {
+      input.addEventListener('keydown', e => {
+        if (e.key === ' ' || e.code === 'Space') e.preventDefault();
+      });
+    }
+
+    // Strip spaces & enforce maxlength on input event (handles paste too)
+    input.addEventListener('input', () => {
+      let val = input.value;
+
+      if (cfg.noSpaces)       val = val.replace(/\s/g, '');
+      if (val.length > cfg.maxLen) val = val.slice(0, cfg.maxLen);
+
+      if (input.value !== val) {
+        const pos = input.selectionStart - (input.value.length - val.length);
+        input.value = val;
+        try { input.setSelectionRange(pos, pos); } catch(_) {}
+      }
+
+      updateCounter(fieldId, val.length);
+
+      // Live-clear error once user starts correcting
+      if (val.length > 0) clearFieldError(fieldId);
+    });
+
+    // Validate on blur
+    input.addEventListener('blur', () => {
+      const val = input.value.trim();
+      if (val.length > 0) validateField(fieldId, val);
+    });
+  }
+
+  // ══════════════════════════════════════════
+  // ATTACH TO ALL INPUTS
+  // ══════════════════════════════════════════
+  attachInputBehavior(getInput('email'), 'email');
+  attachInputBehavior(getInput('password'), 'password');
+  attachInputBehavior(getInput('passwordText'), 'password');  // mirrors password field
+
+  // ══════════════════════════════════════════
+  // PASSWORD SHOW / HIDE
+  // (swap between two inputs, never change type)
+  // ══════════════════════════════════════════
+  const pwDots  = getInput('password');
+  const pwPlain = getInput('passwordText');
+  const eyeShow = document.getElementById('eyeShow');
+  const eyeHide = document.getElementById('eyeHide');
+
+  document.getElementById('togglePw').addEventListener('click', () => {
+    const showing = pwPlain.style.display !== 'none';
+    if (showing) {
+      pwDots.value          = pwPlain.value;
+      pwDots.style.display  = '';
+      pwPlain.style.display = 'none';
+      eyeShow.style.display = 'block';
+      eyeHide.style.display = 'none';
+      pwDots.focus();
+    } else {
+      pwPlain.value         = pwDots.value;
+      pwPlain.style.display = '';
+      pwDots.style.display  = 'none';
+      eyeShow.style.display = 'none';
+      eyeHide.style.display = 'block';
+      pwPlain.focus();
+    }
+    // Keep counter in sync after toggle
+    updateCounter('password', pwDots.value.length || pwPlain.value.length);
+  });
+
+  // ══════════════════════════════════════════
+  // FORM SUBMIT
+  // ══════════════════════════════════════════
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+    // Hide banners
+    document.getElementById('errorAlert').classList.remove('show');
+    document.getElementById('successAlert').classList.remove('show');
+
+    // Sync plain-text input back to password field before reading
+    const showing = pwPlain.style.display !== 'none';
+    if (showing) pwDots.value = pwPlain.value;
+
+    const email    = getInput('email').value.trim();
+    const password = pwDots.value;
+
+    let valid = true;
+    if (!validateField('email', email))    valid = false;
+    if (!validateField('password', password)) valid = false;
+
+    if (!valid) {
+      e.preventDefault();
+      return;
+    }
+
+    // Show loading spinner
+    document.getElementById('submitBtn').classList.add('loading');
+  });
+
+  // ══════════════════════════════════════════
+  // URL PARAM BANNERS (success / error from server)
+  // ══════════════════════════════════════════
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get('registered') === '1') {
+    document.getElementById('successAlert').classList.add('show');
+  }
+
+  if (params.get('error')) {
+    const errMap = {
+      invalid:    'Incorrect email or password. Please try again.',
+      unverified: 'Your account hasn\'t been verified yet. A barangay admin needs to approve it first.',
+      notfound:           'We couldn\'t find an account with that email address.',
+      server:             'Something went wrong on our end. Please try again in a moment.',
+      candidate_pending:  'Your candidacy application is still pending admin review.',
+      candidate_rejected: 'Your candidacy application was not approved. Contact the Election Office for details.',
+    };
+    const msg = errMap[params.get('error')] || 'Login failed. Please try again.';
+    document.getElementById('errorMsg').textContent = msg;
+    document.getElementById('errorAlert').classList.add('show');
+  }
+
+  if (params.has('registered') || params.has('error')) {
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+  </script>
+</body>
+</html>
+{{end}}

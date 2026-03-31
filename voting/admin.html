@@ -1,0 +1,1203 @@
+{{define "admin.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — BotoHan</title>
+  <link rel="stylesheet" href="/static/admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+  <style>
+    /* Election tab pills — inline to bypass cache */
+    .election-tabs{display:flex!important;gap:.4rem;margin-bottom:1.5rem;background:none!important;border:none!important;padding:0!important;border-radius:0!important;}
+    button.etab{-webkit-appearance:none!important;appearance:none!important;display:inline-flex!important;align-items:center;gap:.4rem;padding:.35rem .85rem!important;border-radius:99px!important;background:transparent!important;border:1px solid rgba(255,255,255,.07)!important;color:rgba(232,234,240,.45)!important;font-family:'DM Sans',sans-serif!important;font-size:.8rem!important;font-weight:500!important;cursor:pointer;transition:all .18s;box-shadow:none!important;line-height:1.4;}
+    button.etab:hover{border-color:rgba(255,255,255,.15)!important;color:#e8eaf0!important;background:transparent!important;transform:none!important;box-shadow:none!important;}
+    button.etab.active{background:rgba(79,255,176,.1)!important;border-color:rgba(79,255,176,.3)!important;color:#4fffb0!important;}
+    .etab-panel{display:none!important;}
+    .etab-panel.active{display:block!important;}
+  </style>
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <!-- ─── SIDEBAR ──────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-mark">B</span>
+      <span class="logo-text">otoHan</span>
+      <span class="logo-badge">Admin</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#overview" class="slink active" data-section="overview">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+        Overview
+      </a>
+      <a href="#staff" class="slink" data-section="staff">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Staff &amp; Moderators
+      </a>
+      <a href="#residents" class="slink" data-section="residents">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/></svg>
+        Residents
+      </a>
+      <a href="#elections" class="slink" data-section="elections">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Elections
+      </a>
+      <a href="#candidates" class="slink" data-section="candidates">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/><line x1="19" y1="8" x2="19" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="22" y1="11" x2="16" y2="11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Candidates
+      </a>
+      <a href="#results" class="slink" data-section="results">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><line x1="18" y1="20" x2="18" y2="10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="20" x2="12" y2="4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="6" y1="20" x2="6" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Results
+      </a>
+      <a href="#logs" class="slink" data-section="logs">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Audit Logs
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar">{{slice .Admin.FullName 0 1}}</div>
+        <div class="sidebar-userinfo">
+          <p class="sidebar-name">{{.Admin.FullName}}</p>
+          <p class="sidebar-role">{{.Admin.Role}}</p>
+        </div>
+      </div>
+      <form action="/admin/logout" method="POST">
+        <button type="submit" class="btn-sidebar-logout" title="Log out">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><polyline points="16 17 21 12 16 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN WRAP ─────────────────────────────────────────────── -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="3" y1="18" x2="21" y2="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <div class="topbar-breadcrumb"><span id="topbarSection">Overview</span></div>
+      {{if .Flash}}
+      <div class="topbar-flash flash-{{.Flash.Type}}"><span>{{.Flash.Message}}</span></div>
+      {{end}}
+      {{if .ActiveElection}}
+      <div class="topbar-election-pill active"><span class="pulse-dot"></span>Election Live</div>
+      {{else}}{{if .PendingElection}}
+      <div class="topbar-election-pill pending">⏳ Election Pending</div>
+      {{else}}
+      <div class="topbar-election-pill inactive">No Active Election</div>
+      {{end}}{{end}}
+    </header>
+
+    <main class="main-content">
+
+      <!-- ══ OVERVIEW ══ -->
+      <section class="section active" id="sec-overview">
+        <div class="section-head reveal-fade">
+          <div>
+            <h1>Good day, <span class="accent">{{.Admin.FullName}}</span>. 👋</h1>
+            <p class="section-sub">Here's what's happening in your municipality right now.</p>
+          </div>
+        </div>
+
+        <!-- STAT CARDS — all four with counts, 0 shown when empty -->
+        <div class="stats-grid reveal-fade">
+
+          <!-- Total Residents -->
+          <div class="stat-card">
+            <div class="stat-icon residents">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/></svg>
+            </div>
+            <div class="stat-info">
+              <p class="stat-num">{{len .Residents}}</p>
+              <p class="stat-label">Total Residents</p>
+            </div>
+          </div>
+
+          <!-- Verified Voters -->
+          <div class="stat-card">
+            <div class="stat-icon verified">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="1.5"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="stat-info">
+              <p class="stat-num">{{countVerified .Residents}}</p>
+              <p class="stat-label">Verified Voters</p>
+            </div>
+          </div>
+
+          <!-- Pending Verification -->
+          <div class="stat-card">
+            <div class="stat-icon pending">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="stat-info">
+              <p class="stat-num">{{countPending .Residents}}</p>
+              <p class="stat-label">Pending Verification</p>
+            </div>
+          </div>
+
+          <!-- Staff & Moderators -->
+          <div class="stat-card">
+            <div class="stat-icon staff">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="stat-info">
+              <p class="stat-num">{{len .Staffs}}</p>
+              <p class="stat-label">Staff &amp; Moderators</p>
+            </div>
+          </div>
+
+        </div>
+        <!-- END STAT CARDS -->
+
+        {{if .ActiveElection}}
+        <div class="election-live-banner reveal-fade">
+          <div class="elb-left">
+            <span class="pulse-dot large"></span>
+            <div>
+              <p class="elb-title">{{.ActiveElection.Title}}</p>
+              <p class="elb-sub">Closes {{.ActiveElection.EndAt.Format "January 2, 2006 3:04 PM"}}</p>
+            </div>
+          </div>
+          <div class="elb-right">
+            <div class="elb-stat">
+              <span class="elb-num">{{.ActiveElection.TotalVotes}}</span>
+              <span class="elb-slabel">Votes Cast</span>
+            </div>
+            <button type="button" class="btn-outline-danger" onclick="openModal('endElectionModal')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+              End Election
+            </button>
+          </div>
+        </div>
+        {{else if .PendingElection}}
+        <div class="election-pending-banner reveal-fade">
+          <div class="elb-left">
+            <span class="pending-dot">⏳</span>
+            <div>
+              <p class="elb-title">{{.PendingElection.Title}}</p>
+              <p class="elb-sub">Starts {{.PendingElection.StartAt.Format "January 2, 2006 3:04 PM"}} · Ends {{.PendingElection.EndAt.Format "January 2, 2006 3:04 PM"}}</p>
+              <p class="elb-sub" style="color:var(--clr-accent);margin-top:.2rem;">{{pendingCount .PendingCandidates}} candidate(s) loaded</p>
+            </div>
+          </div>
+          <div class="elb-right">
+            <button type="button" class="btn-primary" onclick="navigate('candidates'); return false;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Load Candidates
+            </button>
+            <button type="button" class="btn-outline-danger" onclick="openModal('cancelElectionModal')">
+              Cancel Election
+            </button>
+          </div>
+        </div>
+        {{else}}
+        <div class="election-cta reveal-fade">
+          <div class="ect-icon">🗳️</div>
+          <div>
+            <p class="ect-title">No active election</p>
+            <p class="ect-sub">Create a new election, load your candidates, then launch when ready.</p>
+          </div>
+          <button type="button" class="btn-primary" onclick="navigate('elections'); return false;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Create Election
+          </button>
+        </div>
+        {{end}}
+
+        <div class="recent-logs reveal-fade">
+          <div class="sub-header">
+            <h3>Recent Activity</h3>
+            <button type="button" class="btn-text-link" onclick="navigate('logs')">View all →</button>
+          </div>
+          <div class="log-list">
+            {{range .RecentLogs}}
+            <div class="log-entry">
+              <div class="log-dot {{.ActionType}}"></div>
+              <div class="log-body">
+                <p class="log-msg">{{.Description}}</p>
+                <p class="log-time">{{.CreatedAt.Format "Jan 2 3:04 PM"}}</p>
+              </div>
+            </div>
+            {{else}}
+            <p class="empty-inline">No activity logged yet.</p>
+            {{end}}
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ STAFF & MODERATORS ══ -->
+      <section class="section" id="sec-staff">
+        <div class="section-head reveal-fade">
+          <div>
+            <h2>Staff &amp; Moderators</h2>
+            <p class="section-sub">Manage the people who help run BotoHan.</p>
+          </div>
+          <button type="button" class="btn-primary" onclick="openModal('addStaffModal')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Add Member
+          </button>
+        </div>
+        <div class="filter-bar reveal-fade">
+          <div class="filter-tabs">
+            <button class="ftab active" data-role="all">All</button>
+            <button class="ftab" data-role="staff"><span class="ftab-dot staff"></span>Staff</button>
+            <button class="ftab" data-role="moderator"><span class="ftab-dot moderator"></span>Moderator</button>
+          </div>
+          <div class="search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="text" id="staffSearch" placeholder="Search by name or email…" />
+          </div>
+        </div>
+        <div class="table-wrap reveal-fade">
+          <table class="data-table" id="staffTable">
+            <thead>
+              <tr>
+                <th>Member</th><th>Email</th><th>Role</th><th>Status</th><th>Added</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{if .Staffs}}{{range .Staffs}}
+              <tr class="data-row" data-name="{{.FirstName}} {{.LastName}}" data-email="{{.Email}}" data-role="{{.Role}}">
+                <td>
+                  <div class="res-identity">
+                    <div class="res-avatar {{.Role}}">{{slice .FirstName 0 1}}</div>
+                    <p class="res-name">{{.FirstName}} {{.LastName}}</p>
+                  </div>
+                </td>
+                <td class="cell-muted">{{.Email}}</td>
+                <td><span class="role-badge {{.Role}}">{{.Role}}</span></td>
+                <td>
+                  {{if .IsActive}}<span class="status-badge verified">Active</span>
+                  {{else}}<span class="status-badge pending">Inactive</span>{{end}}
+                </td>
+                <td class="cell-muted small">{{.CreatedAt.Format "Jan 2, 2006"}}</td>
+                <td>
+                  <div class="action-group">
+                    <button type="button" class="btn-icon-edit"
+                      data-id="{{.ID}}" data-first="{{.FirstName}}" data-last="{{.LastName}}"
+                      data-email="{{.Email}}" data-role="{{.Role}}" data-active="{{.IsActive}}"
+                      onclick="openEditStaffFromBtn(this)">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                      Edit
+                    </button>
+                    <button type="button" class="btn-icon-del"
+                      data-id="{{.ID}}" data-name="{{.FirstName}} {{.LastName}}"
+                      onclick="openDeleteFromBtn('staff', this)">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 11v6M14 11v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M9 6V4h6v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              {{else}}
+              <tr><td colspan="6" class="empty-cell">No staff or moderators added yet.</td></tr>
+              {{end}}{{end}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══ RESIDENTS ══ -->
+      <section class="section" id="sec-residents">
+        <div class="section-head reveal-fade">
+          <div>
+            <h2>Residents</h2>
+            <p class="section-sub">All registered residents and their verification status.</p>
+          </div>
+          <div class="search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="text" id="residentSearch" placeholder="Search residents…" />
+          </div>
+        </div>
+        <div class="table-wrap reveal-fade">
+          <table class="data-table" id="residentTable">
+            <thead>
+              <tr><th>Resident</th><th>Email</th><th>Address</th><th>DOB</th><th>Registered</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {{range .Residents}}
+              <tr class="data-row" data-name="{{.FirstName}} {{.LastName}}" data-email="{{.Email}}">
+                <td>
+                  <div class="res-identity">
+                    <div class="res-avatar">{{slice .FirstName 0 1}}</div>
+                    <p class="res-name">{{.FirstName}} {{if .MiddleName}}{{.MiddleName}} {{end}}{{.LastName}}</p>
+                  </div>
+                </td>
+                <td class="cell-muted">{{.Email}}</td>
+                <td class="cell-muted small">{{.Address}}</td>
+                <td class="cell-muted small">{{.DOB.Format "Jan 2, 2006"}}</td>
+                <td class="cell-muted small">{{.CreatedAt.Format "Jan 2, 2006"}}</td>
+                <td>
+                  {{if .IsVerified}}<span class="status-badge verified">Verified</span>
+                  {{else}}<span class="status-badge pending">Pending</span>{{end}}
+                </td>
+              </tr>
+              {{else}}
+              <tr><td colspan="6" class="empty-cell">No residents registered yet.</td></tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══ ELECTIONS ══ -->
+      <section class="section" id="sec-elections">
+        <div class="section-head reveal-fade">
+          <div>
+            <h2>Elections</h2>
+            <p class="section-sub">Create elections, pre-load candidates, then launch when ready.</p>
+          </div>
+          {{if .ActiveElection}}{{else}}{{if .PendingElection}}{{else}}
+          <button type="button" class="btn-primary" onclick="openModal('newElectionModal')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            New Election
+          </button>
+          {{end}}{{end}}
+        </div>
+
+        {{if .ActiveElection}}
+        <div class="election-live-banner reveal-fade">
+          <div class="elb-left">
+            <span class="pulse-dot large"></span>
+            <div>
+              <p class="elb-title">{{.ActiveElection.Title}}</p>
+              {{if .ActiveElection.Description}}<p class="elb-sub">{{.ActiveElection.Description}}</p>{{end}}
+              <p class="elb-sub">Closes {{.ActiveElection.EndAt.Format "January 2, 2006 3:04 PM"}}</p>
+            </div>
+          </div>
+          <div class="elb-right">
+            <div class="elb-stat">
+              <span class="elb-num">{{.ActiveElection.TotalVotes}}</span>
+              <span class="elb-slabel">Votes Cast</span>
+            </div>
+            <button type="button" class="btn-outline-danger" onclick="openModal('endElectionModal')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+              End Election
+            </button>
+          </div>
+        </div>
+        {{else if .PendingElection}}
+        <div class="election-pending-banner reveal-fade">
+          <div class="elb-left">
+            <span style="font-size:1.5rem;">⏳</span>
+            <div>
+              <p class="elb-title">{{.PendingElection.Title}}</p>
+              {{if .PendingElection.Description}}<p class="elb-sub">{{.PendingElection.Description}}</p>{{end}}
+              <p class="elb-sub">Starts {{.PendingElection.StartAt.Format "January 2, 2006 3:04 PM"}}</p>
+              <p class="elb-sub">Ends {{.PendingElection.EndAt.Format "January 2, 2006 3:04 PM"}}</p>
+            </div>
+          </div>
+          <div class="elb-right">
+            <div class="elb-stat">
+              <span class="elb-num">{{pendingCount .PendingCandidates}}</span>
+              <span class="elb-slabel">Candidates Loaded</span>
+            </div>
+            <button type="button" class="btn-primary" onclick="openModal('launchElectionModal')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><polygon points="5 3 19 12 5 21 5 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Launch Now
+            </button>
+            <button type="button" class="btn-outline-danger" onclick="openModal('cancelElectionModal')">
+              Cancel
+            </button>
+          </div>
+        </div>
+        {{end}}
+
+        <!-- ── Election Inner Tabs ── -->
+        <div class="election-tabs reveal-fade">
+          <button class="etab active" data-etab="manage">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+            Manage
+          </button>
+          <button class="etab" data-etab="live">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Live Results
+            {{if .ActiveElection}}<span class="etab-live-dot"></span>{{end}}
+          </button>
+        </div>
+
+        <!-- ── MANAGE TAB (existing content) ── -->
+        <div id="etab-manage" class="etab-panel active">
+
+        <div class="sub-header reveal-fade"><h3>Past Elections</h3></div>
+        <div class="table-wrap reveal-fade">
+          <table class="data-table">
+            <thead>
+              <tr><th>Title</th><th>Description</th><th>Started</th><th>Ended</th><th>Total Votes</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {{range .PastElections}}
+              <tr class="data-row">
+                <td><p class="res-name">{{.Title}}</p></td>
+                <td class="cell-muted small">{{if .Description}}{{.Description}}{{else}}—{{end}}</td>
+                <td class="cell-muted small">{{.StartAt.Format "Jan 2, 2006"}}</td>
+                <td class="cell-muted small">{{.EndAt.Format "Jan 2, 2006"}}</td>
+                <td><strong>{{.TotalVotes}}</strong></td>
+                <td><span class="status-badge ended">Ended</span></td>
+              </tr>
+              {{else}}
+              <tr><td colspan="6" class="empty-cell">No past elections yet.</td></tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+        </div><!-- end etab-manage -->
+
+        <!-- ── LIVE RESULTS TAB ── -->
+        <div id="etab-live" class="etab-panel">
+          <!-- DB / connection error state -->
+          <div id="elive-db-error" class="elive-state" style="display:none;">
+            <div class="elive-state-icon">🔌</div>
+            <p class="elive-state-title">Database connection incomplete</p>
+            <p class="elive-state-sub">The server cannot reach the database right now. Live results are unavailable. Please check your DB connection and try again.</p>
+            <button type="button" class="btn-primary" style="margin-top:1rem;" onclick="startLivePoll()">Retry</button>
+          </div>
+          <!-- No active election state -->
+          <div id="elive-no-election" class="elive-state" style="display:none;">
+            <div class="elive-state-icon">🗳️</div>
+            <p class="elive-state-title">No election is currently live</p>
+            <p class="elive-state-sub">Launch an election from the Manage tab to start seeing real-time results here.</p>
+          </div>
+          <!-- Loading skeleton -->
+          <div id="elive-loading" class="elive-state" style="display:none;">
+            <div class="elive-spinner"></div>
+            <p class="elive-state-sub" style="margin-top:.75rem;">Fetching live data…</p>
+          </div>
+          <!-- Live results content -->
+          <div id="elive-content" style="display:none;">
+            <div class="elive-header">
+              <div class="elive-meta">
+                <div class="elive-title-row">
+                  <span class="pulse-dot"></span>
+                  <p id="elive-title" class="elive-election-title">—</p>
+                </div>
+                <p id="elive-closes" class="elive-sub-text"></p>
+              </div>
+              <div class="elive-totals">
+                <div class="elive-total-card">
+                  <span id="elive-total-votes" class="elive-big-num">0</span>
+                  <span class="elive-big-label">Votes Cast</span>
+                </div>
+                <div class="elive-refresh-info">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><polyline points="23 4 23 10 17 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <span id="elive-last-updated">—</span>
+                </div>
+              </div>
+            </div>
+            <div id="elive-positions"></div>
+          </div>
+        </div><!-- end etab-live -->
+
+      </section>
+
+      <!-- ══ CANDIDATES ══ -->
+      <section class="section" id="sec-candidates">
+        <div class="section-head reveal-fade">
+          <div>
+            <h2>Candidates</h2>
+            <p class="section-sub">
+              {{if .ActiveElection}}Managing candidates for the live election.
+              {{else if .PendingElection}}Pre-loading candidates — add everyone before launching.
+              {{else}}No election in progress. Create an election first.{{end}}
+            </p>
+          </div>
+          <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;">
+            {{if or .ActiveElection .PendingElection}}
+            <div class="search-wrap" style="max-width:220px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <input type="text" id="candidateSearch" placeholder="Search candidates…" oninput="filterCandidates(this.value)" />
+            </div>
+            <button type="button" class="btn-primary" onclick="openModal('addCandidateModal')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Add Candidate
+            </button>
+            {{end}}
+          </div>
+        </div>
+
+        {{if .ActiveElection}}{{else}}{{if .PendingElection}}{{else}}
+        <div class="info-banner reveal-fade">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Create an election first, then pre-load candidates before launching.
+            <button type="button" class="btn-inline-link" onclick="navigate('elections')">Create election →</button>
+          </span>
+        </div>
+        {{end}}{{end}}
+
+        {{if .PendingElection}}
+        <div class="info-banner reveal-fade" style="background:rgba(167,139,250,.07);border-color:rgba(167,139,250,.25);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span style="color:var(--clr-accent3);">
+            <strong>Loading the gun:</strong> Election "<strong>{{.PendingElection.Title}}</strong>" is pending. Add all candidates then
+            <button type="button" class="btn-inline-link" onclick="navigate('elections')">launch it →</button>
+          </span>
+        </div>
+        {{end}}
+
+        {{range .CandidatePositions}}
+        <div class="position-group reveal-fade">
+          <div class="position-label"><span class="pos-dot"></span>{{.Position}}</div>
+          <div class="candidates-grid">
+            {{range .Candidates}}
+            <div class="candidate-card admin-card">
+              <div class="candidate-avatar-sm">{{slice .FullName 0 1}}</div>
+              <div class="candidate-info">
+                <p class="candidate-name">{{.FullName}}</p>
+                {{if .District}}<p class="candidate-platform" style="color:var(--clr-accent3);">District {{.District}}</p>{{end}}
+                {{if .Platform}}<p class="candidate-platform">{{.Platform}}</p>{{end}}
+              </div>
+              <div class="candidate-actions">
+                <button type="button" class="btn-icon-edit"
+                  data-id="{{.ID}}" data-name="{{.FullName}}" data-position="{{.Position}}"
+                  data-district="{{.District}}" data-platform="{{.Platform}}"
+                  onclick="openEditCandidateFromBtn(this)">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  Edit
+                </button>
+                <button type="button" class="btn-icon-del"
+                  data-id="{{.ID}}" data-name="{{.FullName}}"
+                  onclick="openDeleteFromBtn('candidate', this)">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </div>
+            {{end}}
+          </div>
+        </div>
+        {{else}}
+        {{if or .ActiveElection .PendingElection}}
+        <div class="empty-state reveal-fade">
+          <div class="empty-icon">🙋</div>
+          <p class="empty-title">No candidates added yet.</p>
+          <p class="empty-sub">Add candidates using the button above.</p>
+        </div>
+        {{end}}
+        {{end}}
+      </section>
+
+      <!-- ══ RESULTS ══ -->
+      <section class="section" id="sec-results">
+        <div class="section-head reveal-fade">
+          <div>
+            <h2>Election Results</h2>
+            <p class="section-sub">Vote tallies are read-only and cannot be edited.</p>
+          </div>
+        </div>
+        {{range .PastElectionResults}}
+        <div class="results-section reveal-fade">
+          <p class="results-election-title">{{.ElectionTitle}} — Final Results</p>
+          <p class="results-election-dates">{{.StartAt.Format "Jan 2, 2006"}} – {{.EndAt.Format "Jan 2, 2006"}} &nbsp;•&nbsp; {{.TotalVotes}} total votes</p>
+          {{range .Positions}}
+          <div class="result-position-group">
+            <p class="result-pos-label">{{.Position}}</p>
+            {{range .Candidates}}
+            <div class="result-row">
+              <div class="result-identity">
+                <div class="result-avatar">{{slice .FullName 0 1}}</div>
+                <p class="result-name">{{.FullName}}</p>
+              </div>
+              <div class="result-bar-wrap"><div class="result-bar" data-pct="{{.Percent}}"></div></div>
+              <span class="result-count">{{.VoteCount}} <span class="result-pct">({{printf "%.1f" .Percent}}%)</span></span>
+            </div>
+            {{end}}
+          </div>
+          {{end}}
+        </div>
+        {{else}}
+        <div class="empty-state reveal-fade">
+          <div class="empty-icon">📊</div>
+          <p class="empty-title">No results yet.</p>
+          <p class="empty-sub">Results will appear here once an election has ended.</p>
+        </div>
+        {{end}}
+      </section>
+
+      <!-- ══ AUDIT LOGS ══ -->
+      <section class="section" id="sec-logs">
+        <div class="section-head reveal-fade">
+          <div>
+            <h2>Audit Logs</h2>
+            <p class="section-sub">A full record of admin actions taken in BotoHan.</p>
+          </div>
+        </div>
+        <div class="table-wrap reveal-fade">
+          <table class="data-table">
+            <thead>
+              <tr><th>Action</th><th>Description</th><th>Performed By</th><th>Timestamp</th></tr>
+            </thead>
+            <tbody>
+              {{range .AuditLogs}}
+              <tr class="data-row">
+                <td><span class="log-action-badge {{.ActionType}}">{{.ActionType}}</span></td>
+                <td class="cell-muted">{{.Description}}</td>
+                <td class="cell-muted small">{{.PerformedBy}}</td>
+                <td class="cell-muted small">{{.CreatedAt.Format "Jan 2, 2006 3:04 PM"}}</td>
+              </tr>
+              {{else}}
+              <tr><td colspan="4" class="empty-cell">No audit logs recorded yet.</td></tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       MODALS
+       ══════════════════════════════════════════════════════════ -->
+
+  <!-- Add Staff -->
+  <div class="modal-backdrop" id="addStaffModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Staff / Moderator</h3>
+        <button class="modal-close" onclick="closeModal('addStaffModal')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form action="/admin/staff/create" method="POST" class="modal-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" name="first_name" placeholder="Juan" required />
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" name="last_name" placeholder="Dela Cruz" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" placeholder="juan@botohan.ph" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Min. 8 characters" minlength="8" required />
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select name="role">
+            <option value="staff">Staff — ID Verification only</option>
+            <option value="moderator">Moderator — Verification + Oversight</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" onclick="closeModal('addStaffModal')">Cancel</button>
+          <button type="submit" class="btn-modal-confirm">Add Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Staff -->
+  <div class="modal-backdrop" id="editStaffModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Member</h3>
+        <button class="modal-close" onclick="closeModal('editStaffModal')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form action="/admin/staff/update" method="POST" class="modal-form">
+        <input type="hidden" name="staff_id" id="editStaffId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" name="first_name" id="editStaffFirst" required />
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" name="last_name" id="editStaffLast" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" id="editStaffEmail" required />
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select name="role" id="editStaffRole">
+            <option value="staff">Staff</option>
+            <option value="moderator">Moderator</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select name="is_active" id="editStaffActive">
+            <option value="1">Active</option>
+            <option value="0">Inactive</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" onclick="closeModal('editStaffModal')">Cancel</button>
+          <button type="submit" class="btn-modal-confirm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Election -->
+  <div class="modal-backdrop" id="newElectionModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Create New Election</h3>
+        <button class="modal-close" onclick="closeModal('newElectionModal')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="modal-hint">After creating, you can pre-load candidates before launching the election.</p>
+      <form action="/admin/elections/create" method="POST" class="modal-form">
+        <div class="form-group">
+          <label>Election Title</label>
+          <input type="text" name="title" placeholder="e.g. Municipal Election 2025" required />
+        </div>
+        <div class="form-group">
+          <label>Description <span class="label-opt">(optional)</span></label>
+          <textarea name="description" placeholder="Brief description of this election…" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Start Date &amp; Time</label>
+          <input type="datetime-local" name="start_at" required />
+        </div>
+        <div class="form-group">
+          <label>End Date &amp; Time</label>
+          <input type="datetime-local" name="end_at" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" onclick="closeModal('newElectionModal')">Cancel</button>
+          <button type="submit" class="btn-modal-confirm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Create Election
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Launch Election -->
+  <div class="modal-backdrop" id="launchElectionModal">
+    <div class="modal">
+      <div class="modal-icon">🚀</div>
+      <h3 class="modal-title" style="text-align:center;">Launch this election?</h3>
+      <p class="modal-body">This will open voting immediately for all verified residents. Make sure all candidates are loaded before launching.</p>
+      <form action="/admin/elections/launch" method="POST">
+        {{if .PendingElection}}
+        <input type="hidden" name="election_id" value="{{.PendingElection.ID}}" />
+        {{end}}
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" onclick="closeModal('launchElectionModal')">Cancel</button>
+          <button type="submit" class="btn-modal-confirm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><polygon points="5 3 19 12 5 21 5 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Launch Now
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cancel Pending Election -->
+  <div class="modal-backdrop" id="cancelElectionModal">
+    <div class="modal">
+      <div class="modal-icon">⚠️</div>
+      <h3 class="modal-title" style="text-align:center;">Cancel this election?</h3>
+      <p class="modal-body">This will permanently delete the pending election and all its pre-loaded candidates. This <em>cannot be undone</em>.</p>
+      <form action="/admin/elections/cancel" method="POST">
+        {{if .PendingElection}}
+        <input type="hidden" name="election_id" value="{{.PendingElection.ID}}" />
+        {{end}}
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" onclick="closeModal('cancelElectionModal')">Keep It</button>
+          <button type="submit" class="btn-modal-reject-confirm">Yes, Cancel Election</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- End Election -->
+  <div class="modal-backdrop" id="endElectionModal">
+    <div class="modal">
+      <div class="modal-icon">⚠️</div>
+      <h3 class="modal-title" style="text-align:center;">End this election?</h3>
+      <p class="modal-body">Ending the election will stop all voting immediately. This <em>cannot be undone</em>. Results will be saved and shown in Previous Results.</p>
+      <form action="/admin/elections/end" method="POST">
+        {{if .ActiveElection}}
+        <input type="hidden" name="election_id" value="{{.ActiveElection.ID}}" />
+        {{end}}
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" onclick="closeModal('endElectionModal')">Cancel</button>
+          <button type="submit" class="btn-modal-reject-confirm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+            Yes, End Election
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Candidate -->
+  <div class="modal-backdrop" id="addCandidateModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Candidate</h3>
+        <button class="modal-close" onclick="closeModal('addCandidateModal')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      {{if or .ActiveElection .PendingElection}}
+      <form action="/admin/candidates/create" method="POST" class="modal-form">
+        {{if .ActiveElection}}
+        <input type="hidden" name="election_id" value="{{.ActiveElection.ID}}" />
+        {{else}}
+        <input type="hidden" name="election_id" value="{{.PendingElection.ID}}" />
+        {{end}}
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="full_name" placeholder="Juan Dela Cruz" required />
+        </div>
+        <div class="form-group">
+          <label>Running For</label>
+          <select name="position" id="addCandidatePosition" onchange="toggleDistrictField('addDistrictGroup', this.value)" required>
+            <option value="" disabled selected>Select a position…</option>
+            <option value="Mayor">Mayor</option>
+            <option value="Vice Mayor">Vice Mayor</option>
+            <option value="Councilor">Councilor</option>
+          </select>
+        </div>
+        <div class="form-group" id="addDistrictGroup" style="display:none;">
+          <label>District</label>
+          <select name="district">
+            <option value="" disabled selected>Select district…</option>
+            <option value="District 1">District 1</option>
+            <option value="District 2">District 2</option>
+            <option value="District 3">District 3</option>
+            <option value="District 4">District 4</option>
+            <option value="District 5">District 5</option>
+            <option value="District 6">District 6</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Platform / Advocacy <span class="label-opt">(optional)</span></label>
+          <textarea name="platform" placeholder="Candidate's platform or key advocacies…" rows="3"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" onclick="closeModal('addCandidateModal')">Cancel</button>
+          <button type="submit" class="btn-modal-confirm">Add Candidate</button>
+        </div>
+      </form>
+      {{else}}
+      <div class="info-banner" style="margin-bottom:1.25rem;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>No active or pending election found. Please create an election first before adding candidates.</span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" onclick="closeModal('addCandidateModal')">Close</button>
+        <button type="button" class="btn-modal-confirm" onclick="closeModal('addCandidateModal'); navigate('elections');">Go to Elections →</button>
+      </div>
+      {{end}}
+    </div>
+  </div>
+
+  <!-- Edit Candidate -->
+  <div class="modal-backdrop" id="editCandidateModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Candidate</h3>
+        <button class="modal-close" onclick="closeModal('editCandidateModal')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form action="/admin/candidates/update" method="POST" class="modal-form">
+        <input type="hidden" name="candidate_id" id="editCandidateId" />
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="full_name" id="editCandidateName" required />
+        </div>
+        <div class="form-group">
+          <label>Running For</label>
+          <select name="position" id="editCandidatePosition" onchange="toggleDistrictField('editDistrictGroup', this.value)">
+            <option value="Mayor">Mayor</option>
+            <option value="Vice Mayor">Vice Mayor</option>
+            <option value="Councilor">Councilor</option>
+          </select>
+        </div>
+        <div class="form-group" id="editDistrictGroup" style="display:none;">
+          <label>District</label>
+          <select name="district" id="editCandidateDistrict">
+            <option value="">— No specific district —</option>
+            <option value="District 1">District 1</option>
+            <option value="District 2">District 2</option>
+            <option value="District 3">District 3</option>
+            <option value="District 4">District 4</option>
+            <option value="District 5">District 5</option>
+            <option value="District 6">District 6</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Platform / Advocacy <span class="label-opt">(optional)</span></label>
+          <textarea name="platform" id="editCandidatePlatform" rows="3"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" onclick="closeModal('editCandidateModal')">Cancel</button>
+          <button type="submit" class="btn-modal-confirm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirm -->
+  <div class="modal-backdrop" id="deleteModal">
+    <div class="modal">
+      <div class="modal-icon">🗑️</div>
+      <h3 class="modal-title" style="text-align:center;">Delete <span id="deleteTypeLabel"></span>?</h3>
+      <p class="modal-body">You are about to permanently delete <strong id="deleteTargetName"></strong>. This action cannot be undone.</p>
+      <form id="deleteForm" method="POST">
+        <input type="hidden" name="id" id="deleteTargetId" />
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-cancel" onclick="closeModal('deleteModal')">Cancel</button>
+          <button type="submit" class="btn-modal-reject-confirm">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SCRIPTS
+       ══════════════════════════════════════════════════════════ -->
+  <script>
+  var sectionNames = {
+    overview:'Overview', staff:'Staff & Moderators', residents:'Residents',
+    elections:'Elections', candidates:'Candidates', results:'Results', logs:'Audit Logs'
+  };
+
+  function triggerAnimations(section) {
+    if (!section) return;
+    var items = section.querySelectorAll('.reveal-fade');
+    items.forEach(function(el) { el.classList.remove('animating'); void el.offsetWidth; el.classList.add('animating'); });
+    setTimeout(function() { items.forEach(function(el) { el.classList.remove('animating'); }); }, 800);
+  }
+
+  function navigate(key) {
+    document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.slink').forEach(function(l) { l.classList.remove('active'); });
+    var target = document.getElementById('sec-' + key);
+    if (!target) return;
+    target.classList.add('active');
+    var link = document.querySelector('.slink[data-section="' + key + '"]');
+    if (link) link.classList.add('active');
+    document.getElementById('topbarSection').textContent = sectionNames[key] || key;
+    triggerAnimations(target);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('.slink').forEach(function(link) {
+    link.addEventListener('click', function(e) { e.preventDefault(); navigate(this.dataset.section); });
+  });
+
+  var sidebar = document.getElementById('sidebar');
+  var menuToggle = document.getElementById('menuToggle');
+  menuToggle.addEventListener('click', function() { sidebar.classList.toggle('open'); });
+  document.addEventListener('click', function(e) {
+    if (sidebar.classList.contains('open') && !sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+      sidebar.classList.remove('open');
+    }
+  });
+
+  function openModal(id) { var m = document.getElementById(id); if (m) m.classList.add('active'); }
+  function closeModal(id) { var m = document.getElementById(id); if (m) m.classList.remove('active'); }
+
+  document.querySelectorAll('.modal-backdrop').forEach(function(b) {
+    b.addEventListener('click', function(e) { if (e.target === b) b.classList.remove('active'); });
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { document.querySelectorAll('.modal-backdrop.active').forEach(function(m) { m.classList.remove('active'); }); }
+  });
+
+  function toggleDistrictField(groupId, position) {
+    var group = document.getElementById(groupId);
+    if (!group) return;
+    if (position === 'Councilor') {
+      group.style.display = '';
+      var sel = group.querySelector('select');
+      if (sel) sel.required = true;
+    } else {
+      group.style.display = 'none';
+      var sel = group.querySelector('select');
+      if (sel) { sel.required = false; sel.value = ''; }
+    }
+  }
+
+  function openEditStaffFromBtn(btn) {
+    if (!btn) return;
+    document.getElementById('editStaffId').value     = btn.dataset.id || '';
+    document.getElementById('editStaffFirst').value  = btn.dataset.first || '';
+    document.getElementById('editStaffLast').value   = btn.dataset.last || '';
+    document.getElementById('editStaffEmail').value  = btn.dataset.email || '';
+    document.getElementById('editStaffRole').value   = btn.dataset.role || '';
+    document.getElementById('editStaffActive').value = btn.dataset.active === 'true' ? '1' : '0';
+    openModal('editStaffModal');
+  }
+
+  function openEditCandidateFromBtn(btn) {
+    if (!btn) return;
+    var position = btn.dataset.position || '';
+    var district = btn.dataset.district || '';
+    document.getElementById('editCandidateId').value       = btn.dataset.id || '';
+    document.getElementById('editCandidateName').value     = btn.dataset.name || '';
+    document.getElementById('editCandidatePosition').value = position;
+    document.getElementById('editCandidatePlatform').value = btn.dataset.platform || '';
+    toggleDistrictField('editDistrictGroup', position);
+    if (district) {
+      var distSel = document.getElementById('editCandidateDistrict');
+      if (distSel) distSel.value = district;
+    }
+    openModal('editCandidateModal');
+  }
+
+  var deleteRoutes = { staff: '/admin/staff/delete', candidate: '/admin/candidates/delete' };
+  function openDeleteFromBtn(type, btn) {
+    if (!btn) return;
+    document.getElementById('deleteTypeLabel').textContent  = type;
+    document.getElementById('deleteTargetName').textContent = btn.dataset.name || '';
+    document.getElementById('deleteTargetId').value         = btn.dataset.id || '';
+    document.getElementById('deleteForm').action            = deleteRoutes[type] || '';
+    openModal('deleteModal');
+  }
+
+  function filterTable(inputId, tableId) {
+    var q = document.getElementById(inputId).value.toLowerCase();
+    document.querySelectorAll('#' + tableId + ' .data-row').forEach(function(row) {
+      var match = row.dataset.name.toLowerCase().includes(q) || row.dataset.email.toLowerCase().includes(q);
+      row.style.display = match ? '' : 'none';
+    });
+  }
+
+  function filterCandidates(q) {
+    q = q.toLowerCase();
+    document.querySelectorAll('#sec-candidates .candidate-card').forEach(function(card) {
+      var name = (card.querySelector('.candidate-name') || {}).textContent || '';
+      var platform = (card.querySelector('.candidate-platform') || {}).textContent || '';
+      card.style.display = (name.toLowerCase().includes(q) || platform.toLowerCase().includes(q)) ? '' : 'none';
+    });
+    // Hide empty position groups
+    document.querySelectorAll('#sec-candidates .position-group').forEach(function(grp) {
+      var visible = grp.querySelectorAll('.candidate-card:not([style*="display: none"])').length;
+      grp.style.display = visible ? '' : 'none';
+    });
+  }
+
+  document.getElementById('staffSearch').addEventListener('input', function() { filterTable('staffSearch', 'staffTable'); });
+  document.getElementById('residentSearch').addEventListener('input', function() { filterTable('residentSearch', 'residentTable'); });
+
+  document.querySelectorAll('.ftab[data-role]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var role = this.dataset.role;
+      document.querySelectorAll('.ftab[data-role]').forEach(function(b) { b.classList.remove('active'); });
+      this.classList.add('active');
+      document.querySelectorAll('#staffTable .data-row').forEach(function(row) {
+        row.style.display = (role === 'all' || row.dataset.role === role) ? '' : 'none';
+      });
+    });
+  });
+
+  // ── Election inner tabs ──────────────────────────────────────
+  var liveInterval = null;
+
+  document.querySelectorAll('.etab[data-etab]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var tab = this.dataset.etab;
+      document.querySelectorAll('.etab[data-etab]').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.etab-panel').forEach(function(p) { p.classList.remove('active'); });
+      this.classList.add('active');
+      var panel = document.getElementById('etab-' + tab);
+      if (panel) panel.classList.add('active');
+      if (tab === 'live') { startLivePoll(); }
+      else { stopLivePoll(); }
+    });
+  });
+
+  function showEliveState(id) {
+    ['elive-loading','elive-db-error','elive-no-election','elive-content'].forEach(function(s) {
+      var el = document.getElementById(s);
+      if (el) el.style.display = (s === id) ? '' : 'none';
+    });
+  }
+
+  function renderLiveResults(data) {
+    document.getElementById('elive-title').textContent = data.election.title || '—';
+    document.getElementById('elive-total-votes').textContent = data.election.total_votes || 0;
+    var closes = data.election.end_at ? new Date(data.election.end_at).toLocaleString() : '—';
+    document.getElementById('elive-closes').textContent = 'Closes ' + closes;
+    document.getElementById('elive-last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+
+    var container = document.getElementById('elive-positions');
+    container.innerHTML = '';
+    (data.positions || []).forEach(function(pos) {
+      var maxVotes = Math.max.apply(null, pos.candidates.map(function(c){ return c.vote_count; }).concat([1]));
+      var grp = document.createElement('div');
+      grp.className = 'elive-position-group';
+      var header = document.createElement('div');
+      header.className = 'elive-position-label';
+      header.innerHTML = '<span class="pos-dot"></span>' + pos.position;
+      grp.appendChild(header);
+      (pos.candidates || []).forEach(function(c, i) {
+        var isLeading = (c.vote_count === maxVotes && c.vote_count > 0);
+        var bar = document.createElement('div');
+        bar.className = 'elive-candidate-row' + (isLeading ? ' leading' : '');
+        var pct = data.election.total_votes > 0 ? ((c.vote_count / data.election.total_votes) * 100).toFixed(1) : '0.0';
+        bar.innerHTML =
+          '<div class="elive-cand-meta">' +
+            '<span class="elive-cand-name">' + c.full_name + (isLeading ? ' <span class="elive-crown">👑</span>' : '') + '</span>' +
+            '<span class="elive-cand-votes">' + c.vote_count + ' votes &middot; ' + pct + '%</span>' +
+          '</div>' +
+          '<div class="elive-bar-track"><div class="elive-bar-fill' + (isLeading ? ' accent' : '') + '" style="width:' + pct + '%"></div></div>';
+        grp.appendChild(bar);
+      });
+      container.appendChild(grp);
+    });
+    showEliveState('elive-content');
+  }
+
+  function fetchLive() {
+    fetch('/admin/api/election-live')
+      .then(function(r) {
+        if (!r.ok) { throw new Error('db'); }
+        return r.json();
+      })
+      .then(function(d) {
+        if (!d.ok && d.db_error) { showEliveState('elive-db-error'); stopLivePoll(); return; }
+        if (!d.ok || !d.active) { showEliveState('elive-no-election'); stopLivePoll(); return; }
+        renderLiveResults(d);
+      })
+      .catch(function(e) {
+        showEliveState('elive-db-error'); stopLivePoll();
+      });
+  }
+
+  function startLivePoll() {
+    showEliveState('elive-loading');
+    fetchLive();
+    stopLivePoll();
+    liveInterval = setInterval(fetchLive, 5000);
+  }
+
+  function stopLivePoll() {
+    if (liveInterval) { clearInterval(liveInterval); liveInterval = null; }
+  }
+
+  // On first load: animate overview items immediately
+  document.querySelectorAll('#sec-overview .reveal-fade').forEach(function(el, i) {
+    el.style.animation = 'fadeUp .55s cubic-bezier(.16,1,.3,1) ' + (i * 60) + 'ms both';
+  });
+  </script>
+</body>
+</html>
+{{end}}

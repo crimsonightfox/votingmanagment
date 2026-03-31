@@ -1,0 +1,1196 @@
+{{define "moderator.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moderator Dashboard — BotoHan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/moderator.css" />
+</head>
+<body>
+
+  <div class="atm"></div>
+  <div class="atm-grid"></div>
+
+  <!-- ── TOPBAR ── -->
+  <nav class="topbar">
+    <div class="topbar-l">
+      <div class="logo">
+        <div class="logo-sq">B</div>
+        BotoHan
+      </div>
+      <div class="divider-v"></div>
+      <span class="portal-label">Moderator Dashboard</span>
+    </div>
+    <div class="topbar-r">
+      <div class="tab-switcher">
+        <button class="tab-btn active" data-tab="verify" onclick="switchTab('verify', this)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="1.5"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Verify IDs
+        </button>
+        <button class="tab-btn" data-tab="logs" onclick="switchTab('logs', this)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.5"/><polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Staff Logs
+        </button>
+        <button class="tab-btn" data-tab="election" onclick="switchTab('election', this)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Live Election
+        </button>
+        <button class="tab-btn" data-tab="candidates" onclick="switchTab('candidates', this)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Candidates
+        </button>
+      </div>
+      <div class="divider-v"></div>
+      <div class="mod-badge">
+        <div class="mod-dot"></div>
+        Moderator
+      </div>
+      <span class="staff-name-pill">{{.FirstName}} {{.LastName}}</span>
+      <form action="/logout" method="POST" style="display:inline">
+        <button type="submit" class="btn-topbar-logout">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><polyline points="16 17 21 12 16 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          logout
+        </button>
+      </form>
+    </div>
+  </nav>
+
+  <!-- ════════════════════════════════════════════
+       TAB 1 — ID VERIFICATION (same as staff)
+       ════════════════════════════════════════════ -->
+  <div class="tab-panel active" id="tab-verify">
+    <div class="layout">
+
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="s-label">Queue Filter</div>
+          <div class="filter-list">
+            <div class="f-item active" data-filter="all" onclick="setFilter('all', this)">
+              <div class="f-left"><div class="f-dot all"></div>All Residents</div>
+              <span class="f-count" id="fc-all">—</span>
+            </div>
+            <div class="f-item" data-filter="pending" onclick="setFilter('pending', this)">
+              <div class="f-left"><div class="f-dot pending"></div>Pending Review</div>
+              <span class="f-count" id="fc-pending">—</span>
+            </div>
+            <div class="f-item" data-filter="verified" onclick="setFilter('verified', this)">
+              <div class="f-left"><div class="f-dot verified"></div>Verified</div>
+              <span class="f-count" id="fc-verified">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="s-divider"></div>
+        <div class="sidebar-section">
+          <div class="s-label">Stats</div>
+          <div class="stat-list">
+            <div class="stat-row">
+              <span class="stat-key"><span class="stat-key-dot" style="background:var(--accent)"></span>Verified</span>
+              <span class="stat-val sv-green" id="st-verified">—</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-key"><span class="stat-key-dot" style="background:var(--amber)"></span>Pending</span>
+              <span class="stat-val sv-amber" id="st-pending">—</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-key"><span class="stat-key-dot" style="background:rgba(232,234,240,.25)"></span>Total</span>
+              <span class="stat-val sv-muted" id="st-total">—</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER: QUEUE -->
+      <div class="queue-panel">
+        <div class="queue-head">
+          <div class="queue-head-l">
+            <span class="queue-title">Verification Queue</span>
+            <span class="queue-count-badge" id="queueBadge">loading…</span>
+          </div>
+          <div class="search-wrap">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="text" id="searchInput" placeholder="Search name or email…" oninput="filterQueue()" />
+          </div>
+        </div>
+        <div class="queue-list" id="queueList">
+          <div class="q-state">
+            <div class="spinner"></div>
+            <p class="qs-title">Loading residents…</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: DETAIL PANE -->
+      <div class="detail-pane">
+        <div class="detail-placeholder" id="detailPlaceholder">
+          <div class="dp-icon">🪪</div>
+          <p class="dp-title">No resident selected</p>
+          <p class="dp-sub">Click a resident from the queue to review their ID documents.</p>
+        </div>
+        <div class="detail-view" id="detailView" style="display:none;">
+          <div class="dv-head">
+            <div class="dv-head-title">
+              <span id="dvTitle">—</span>
+              <span class="dv-head-id" id="dvId"></span>
+            </div>
+            <button class="btn-close-detail" onclick="closeDetail()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="dv-body">
+            <div class="dv-profile">
+              <div class="dv-avatar" id="dvAvatar">?</div>
+              <div class="dv-profile-info">
+                <div class="dv-fullname" id="dvFullName">—</div>
+                <div class="dv-email" id="dvEmail">—</div>
+              </div>
+            </div>
+            <div class="dv-fields">
+              <div class="dv-field"><div class="dv-field-key">Date of Birth</div><div class="dv-field-val" id="dvDob">—</div></div>
+              <div class="dv-field"><div class="dv-field-key">Gender</div><div class="dv-field-val" id="dvGender">—</div></div>
+              <div class="dv-field"><div class="dv-field-key">District</div><div class="dv-field-val" id="dvDistrict">—</div></div>
+              <div class="dv-field"><div class="dv-field-key">Registered</div><div class="dv-field-val" id="dvRegistered">—</div></div>
+              <div class="dv-field" style="grid-column:1/-1;"><div class="dv-field-key">Address</div><div class="dv-field-val" id="dvAddress">—</div></div>
+            </div>
+            <div>
+              <div class="dv-section-label">ID Documents</div>
+              <div class="photos-grid" style="margin-top:.5rem;">
+                <div class="photo-cell" onclick="openLightbox('front')">
+                  <div class="photo-missing" id="photoFrontMissing"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg><span>No photo</span></div>
+                  <img id="photoFrontImg" src="" alt="ID Front" style="display:none;" />
+                  <div class="photo-caption">ID Front</div>
+                </div>
+                <div class="photo-cell" onclick="openLightbox('back')">
+                  <div class="photo-missing" id="photoBackMissing"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/></svg><span>No photo</span></div>
+                  <img id="photoBackImg" src="" alt="ID Back" style="display:none;" />
+                  <div class="photo-caption">ID Back</div>
+                </div>
+                <div class="photo-cell" onclick="openLightbox('selfie')">
+                  <div class="photo-missing" id="photoSelfieMissing"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/></svg><span>No photo</span></div>
+                  <img id="photoSelfieImg" src="" alt="Selfie with ID" style="display:none;" />
+                  <div class="photo-caption">Selfie w/ ID</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="dv-section-label">
+                Reviewer Note
+                <span style="font-size:.58rem;color:var(--muted);font-style:italic;font-family:var(--mono);">optional — saved to audit log</span>
+              </div>
+              <textarea class="notes-textarea" id="reviewNotes" placeholder="Add a note about this decision…" rows="3" style="margin-top:.5rem;"></textarea>
+            </div>
+          </div>
+          <div class="dv-actions" id="dvActions">
+            <button class="btn-action btn-approve" onclick="confirmAction('approve')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Approve ID
+            </button>
+            <button class="btn-action btn-reject" onclick="confirmAction('reject')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Reject
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /tab-verify -->
+
+  <!-- ════════════════════════════════════════════
+       TAB 2 — STAFF LOGS
+       ════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-logs">
+    <div class="logs-layout">
+
+      <!-- LEFT: staff list -->
+      <aside class="logs-sidebar">
+        <div class="logs-sidebar-head">
+          <span class="s-label">Staff Members</span>
+          <div class="search-wrap" style="margin-top:.65rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="text" id="staffSearchInput" placeholder="Search staff…" oninput="filterStaffList()" />
+          </div>
+        </div>
+        <div class="staff-list" id="staffList">
+          <div class="q-state">
+            <div class="spinner"></div>
+            <p class="qs-title">Loading staff…</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT: logs for selected staff -->
+      <div class="logs-main">
+        <div class="logs-placeholder" id="logsPlaceholder">
+          <div class="dp-icon">👤</div>
+          <p class="dp-title">Select a staff member</p>
+          <p class="dp-sub">Choose a staff member from the list to view their activity logs.</p>
+        </div>
+        <div id="logsView" style="display:none; height:100%; display:none; flex-direction:column;">
+          <div class="logs-view-head">
+            <div>
+              <p class="logs-view-name" id="logsViewName">—</p>
+              <p class="logs-view-sub" id="logsViewSub">—</p>
+            </div>
+            <div class="search-wrap" style="max-width:200px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <input type="text" id="logSearchInput" placeholder="Filter logs…" oninput="filterLogs()" />
+            </div>
+          </div>
+          <div class="logs-table-wrap">
+            <table class="logs-table">
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Description</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody">
+              </tbody>
+            </table>
+            <div id="logsEmpty" class="logs-empty" style="display:none;">
+              <div class="dp-icon" style="font-size:1.5rem;">📋</div>
+              <p class="dp-title">No logs found</p>
+              <p class="dp-sub">This staff member hasn't performed any logged actions yet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /tab-logs -->
+
+  <!-- ════════════════════════════════════════════
+       TAB 3 — LIVE ELECTION
+       ════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-election">
+    <div class="election-layout">
+      <div class="election-header">
+        <div>
+          <h2 class="election-title" id="electionTitle">Loading election data…</h2>
+          <p class="election-sub" id="electionSub"></p>
+        </div>
+        <div class="election-meta" id="electionMeta"></div>
+      </div>
+      <div id="electionContent">
+        <div class="q-state" style="padding:4rem 0;">
+          <div class="spinner"></div>
+          <p class="qs-title">Loading election…</p>
+        </div>
+      </div>
+    </div>
+  </div><!-- /tab-election -->
+
+  <!-- ════════════════════════════════════════════
+       TAB 4 — CANDIDATE VERIFICATION
+       ════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-candidates">
+    <div class="layout">
+
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="s-label">Filter</div>
+          <div class="filter-list">
+            <div class="f-item active" data-cfilter="all" onclick="setCandFilter('all', this)">
+              <div class="f-left"><div class="f-dot all"></div>All Candidates</div>
+              <span class="f-count" id="cfc-all">—</span>
+            </div>
+            <div class="f-item" data-cfilter="pending" onclick="setCandFilter('pending', this)">
+              <div class="f-left"><div class="f-dot pending"></div>Pending</div>
+              <span class="f-count" id="cfc-pending">—</span>
+            </div>
+            <div class="f-item" data-cfilter="verified" onclick="setCandFilter('verified', this)">
+              <div class="f-left"><div class="f-dot verified"></div>Verified</div>
+              <span class="f-count" id="cfc-verified">—</span>
+            </div>
+            <div class="f-item" data-cfilter="rejected" onclick="setCandFilter('rejected', this)">
+              <div class="f-left"><div class="f-dot" style="background:var(--red)"></div>Rejected</div>
+              <span class="f-count" id="cfc-rejected">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="s-divider"></div>
+        <div class="sidebar-section">
+          <div class="s-label">Stats</div>
+          <div class="stat-list">
+            <div class="stat-row">
+              <span class="stat-key"><span class="stat-key-dot" style="background:var(--accent)"></span>Verified</span>
+              <span class="stat-val sv-green" id="cst-verified">—</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-key"><span class="stat-key-dot" style="background:var(--amber)"></span>Pending</span>
+              <span class="stat-val sv-amber" id="cst-pending">—</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-key"><span class="stat-key-dot" style="background:var(--red)"></span>Rejected</span>
+              <span class="stat-val" style="color:var(--red)" id="cst-rejected">—</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-key"><span class="stat-key-dot" style="background:rgba(232,234,240,.25)"></span>Total</span>
+              <span class="stat-val sv-muted" id="cst-total">—</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER: CANDIDATE QUEUE -->
+      <div class="queue-panel">
+        <div class="queue-head">
+          <div class="queue-head-l">
+            <span class="queue-title">Candidate Applications</span>
+            <span class="queue-count-badge" id="candQueueBadge">loading…</span>
+          </div>
+          <div class="search-wrap">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="text" id="candSearchInput" placeholder="Search name or email…" oninput="rebuildCandQueue()" />
+          </div>
+        </div>
+        <div class="queue-list" id="candQueueList">
+          <div class="q-state">
+            <div class="spinner"></div>
+            <p class="qs-title">Loading candidates…</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: CANDIDATE DETAIL PANE -->
+      <div class="detail-pane">
+        <div class="detail-placeholder" id="candDetailPlaceholder">
+          <div class="dp-icon">🏛️</div>
+          <p class="dp-title">No candidate selected</p>
+          <p class="dp-sub">Click a candidate from the queue to review their application and COC.</p>
+        </div>
+        <div class="detail-view" id="candDetailView" style="display:none;">
+          <div class="dv-head">
+            <div class="dv-head-title">
+              <span id="cdvTitle">—</span>
+              <span class="dv-head-id" id="cdvId"></span>
+            </div>
+            <button class="btn-close-detail" onclick="closeCandDetail()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="dv-body">
+            <div class="dv-profile">
+              <div class="dv-avatar" id="cdvAvatar">?</div>
+              <div class="dv-profile-info">
+                <div class="dv-fullname" id="cdvFullName">—</div>
+                <div class="dv-email" id="cdvEmail">—</div>
+              </div>
+            </div>
+            <div class="dv-fields">
+              <div class="dv-field"><div class="dv-field-key">Position</div><div class="dv-field-val" id="cdvPosition">—</div></div>
+              <div class="dv-field"><div class="dv-field-key">District</div><div class="dv-field-val" id="cdvDistrict">—</div></div>
+              <div class="dv-field"><div class="dv-field-key">Ballot No.</div><div class="dv-field-val" id="cdvBallot" style="color:var(--accent);font-weight:700;font-family:var(--mono);">—</div></div>
+              <div class="dv-field"><div class="dv-field-key">Ref Number</div><div class="dv-field-val" id="cdvRef" style="font-family:var(--mono);">—</div></div>
+              <div class="dv-field"><div class="dv-field-key">Filed On</div><div class="dv-field-val" id="cdvFiled">—</div></div>
+              <div class="dv-field"><div class="dv-field-key">Status</div><div class="dv-field-val" id="cdvStatus">—</div></div>
+              <div class="dv-field" style="grid-column:1/-1;"><div class="dv-field-key">Platform / Motto</div><div class="dv-field-val" id="cdvMotto" style="white-space:pre-wrap;line-height:1.55;">—</div></div>
+            </div>
+            <div>
+              <div class="dv-section-label">Certificate of Candidacy</div>
+              <div id="cdvCocWrap" style="margin-top:.5rem;">
+                <p style="font-size:.82rem;color:var(--muted);">No COC uploaded.</p>
+              </div>
+            </div>
+            <div>
+              <div class="dv-section-label">
+                Reviewer Note
+                <span style="font-size:.58rem;color:var(--muted);font-style:italic;font-family:var(--mono);">optional — saved to audit log</span>
+              </div>
+              <textarea class="notes-textarea" id="candReviewNotes" placeholder="Add a note about this decision…" rows="3" style="margin-top:.5rem;"></textarea>
+            </div>
+          </div>
+          <div class="dv-actions" id="cdvActions"></div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /tab-candidates -->
+
+  <!-- APPROVE CANDIDATE MODAL -->
+  <div class="modal-overlay" id="candApproveModal">
+    <div class="modal-box approve-box">
+      <div class="modal-icon">✅</div>
+      <div class="modal-title">Verify this candidate?</div>
+      <p class="modal-sub">You are verifying <strong id="candApproveTargetName">—</strong>. They will be marked as verified and approved to run.</p>
+      <div class="modal-btns">
+        <button class="btn-m-cancel" onclick="closeModal('candApproveModal')">Cancel</button>
+        <button class="btn-m-approve" onclick="submitCandVerify('approve')">Yes, Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REJECT CANDIDATE MODAL -->
+  <div class="modal-overlay" id="candRejectModal">
+    <div class="modal-box reject-box">
+      <div class="modal-icon">🚫</div>
+      <div class="modal-title">Reject this application?</div>
+      <p class="modal-sub">You are rejecting <strong id="candRejectTargetName">—</strong>. Their application will be marked as rejected.</p>
+      <div class="modal-btns">
+        <button class="btn-m-cancel" onclick="closeModal('candRejectModal')">Cancel</button>
+        <button class="btn-m-reject" onclick="submitCandVerify('reject')">Yes, Reject</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lb-close" onclick="closeLightbox()">✕</button>
+    <img id="lightboxImg" src="" alt="" onclick="event.stopPropagation()" />
+    <p class="lb-caption" id="lightboxCaption"></p>
+  </div>
+
+  <!-- APPROVE MODAL -->
+  <div class="modal-overlay" id="approveModal">
+    <div class="modal-box approve-box">
+      <div class="modal-icon">✅</div>
+      <div class="modal-title">Approve this resident?</div>
+      <p class="modal-sub">You are approving <strong id="approveTargetName">—</strong>. They will be marked as verified and allowed to vote.</p>
+      <div class="modal-btns">
+        <button class="btn-m-cancel" onclick="closeModal('approveModal')">Cancel</button>
+        <button class="btn-m-approve" onclick="submitVerify('approve')">Yes, Approve</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REJECT MODAL -->
+  <div class="modal-overlay" id="rejectModal">
+    <div class="modal-box reject-box">
+      <div class="modal-icon">🚫</div>
+      <div class="modal-title">Reject this submission?</div>
+      <p class="modal-sub">You are rejecting <strong id="rejectTargetName">—</strong>. Their account stays unverified until re-reviewed.</p>
+      <div class="modal-btns">
+        <button class="btn-m-cancel" onclick="closeModal('rejectModal')">Cancel</button>
+        <button class="btn-m-reject" onclick="submitVerify('reject')">Yes, Reject</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap"></div>
+
+  <script>
+  // ════════════════════════════════════════
+  // TAB SWITCHING
+  // ════════════════════════════════════════
+  var activeTab = 'verify';
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+    activeTab = name;
+    if (name === 'logs' && allStaff.length === 0) loadStaff();
+    if (name === 'election') loadElection();
+    if (name === 'candidates' && allCandidates.length === 0) loadCandidates();
+  }
+
+  // ════════════════════════════════════════
+  // TAB 1: VERIFY — same logic as staff.html
+  // ════════════════════════════════════════
+  var allResidents  = [];
+  var currentFilter = 'all';
+  var selectedId    = null;
+  var lightboxPhotos = {};
+  var isLoading = false;
+
+  function loadResidents() {
+    if (isLoading) return;
+    isLoading = true;
+    fetch('/staff/residents')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        isLoading = false;
+        if (!data.ok) { showQueueState('⚠️', 'Failed to load', data.error || 'Server error.'); return; }
+        allResidents = data.residents || [];
+        rebuildQueue(); updateStats();
+      })
+      .catch(function() {
+        isLoading = false;
+        showQueueState('⚠️', 'Connection error', 'Could not reach the server.');
+      });
+  }
+
+  function showQueueState(icon, title, sub) {
+    document.getElementById('queueList').innerHTML =
+      '<div class="q-state"><div class="qs-icon">' + icon + '</div>' +
+      '<p class="qs-title">' + escHtml(title) + '</p>' +
+      '<p class="qs-sub">' + escHtml(sub) + '</p></div>';
+  }
+
+  function rebuildQueue() {
+    var q = document.getElementById('searchInput').value.toLowerCase();
+    var filtered = allResidents.filter(function(r) {
+      var mf = currentFilter === 'all' ||
+        (currentFilter === 'pending' && !r.is_verified) ||
+        (currentFilter === 'verified' && r.is_verified);
+      var ms = !q ||
+        (r.first_name + ' ' + (r.middle_name || '') + ' ' + r.last_name).toLowerCase().includes(q) ||
+        r.email.toLowerCase().includes(q);
+      return mf && ms;
+    });
+
+    var cAll = allResidents.length;
+    var cPending = allResidents.filter(function(r) { return !r.is_verified; }).length;
+    var cVerified = allResidents.filter(function(r) { return r.is_verified; }).length;
+    document.getElementById('fc-all').textContent     = cAll;
+    document.getElementById('fc-pending').textContent = cPending;
+    document.getElementById('fc-verified').textContent = cVerified;
+    document.getElementById('queueBadge').textContent =
+      filtered.length + ' entr' + (filtered.length === 1 ? 'y' : 'ies');
+
+    if (filtered.length === 0) {
+      if (cAll === 0) showQueueState('👥', 'No residents registered yet', 'Residents will appear here once they sign up.');
+      else if (currentFilter === 'pending' && cPending === 0) showQueueState('✅', 'No residents to verify', 'All registered residents have already been reviewed.');
+      else if (q) showQueueState('🔍', 'No results found', 'Try a different name or email.');
+      else showQueueState('📭', 'Nothing here', 'No residents match this filter.');
+      return;
+    }
+
+    var list = document.getElementById('queueList');
+    list.innerHTML = '';
+    filtered.forEach(function(r) {
+      var row = document.createElement('div');
+      row.className = 'q-row' + (r.id === selectedId ? ' selected' : '');
+      row.dataset.id = r.id;
+      var initial  = (r.first_name || '?')[0].toUpperCase();
+      var fullName = r.first_name + (r.middle_name ? ' ' + r.middle_name : '') + ' ' + r.last_name;
+      var stClass  = r.is_verified ? 'st-verified' : 'st-pending';
+      var stText   = r.is_verified ? 'Verified' : 'Pending';
+      row.innerHTML =
+        '<div class="q-avatar">' + escHtml(initial) + '</div>' +
+        '<div><div class="q-name">' + escHtml(fullName) + '</div>' +
+        '<div class="q-meta">' + escHtml(r.email) +
+        (r.district ? ' &nbsp;·&nbsp; ' + escHtml(r.district) : '') + '</div></div>' +
+        '<span class="status-tag ' + stClass + '">' + stText + '</span>';
+      row.onclick = function() { selectResident(r); };
+      list.appendChild(row);
+    });
+  }
+
+  function updateStats() {
+    var cV = allResidents.filter(function(r) { return r.is_verified; }).length;
+    var cP = allResidents.filter(function(r) { return !r.is_verified; }).length;
+    document.getElementById('st-verified').textContent = cV;
+    document.getElementById('st-pending').textContent  = cP;
+    document.getElementById('st-total').textContent    = allResidents.length;
+  }
+
+  function setFilter(f, el) {
+    currentFilter = f;
+    document.querySelectorAll('.f-item').forEach(function(i) { i.classList.remove('active'); });
+    el.classList.add('active');
+    rebuildQueue();
+  }
+
+  function filterQueue() { rebuildQueue(); }
+
+  function selectResident(r) {
+    selectedId = r.id;
+    document.querySelectorAll('.q-row').forEach(function(row) {
+      row.classList.toggle('selected', parseInt(row.dataset.id) === r.id);
+    });
+    document.getElementById('detailPlaceholder').style.display = 'none';
+    document.getElementById('detailView').style.display = 'flex';
+
+    var fullName = r.first_name + (r.middle_name ? ' ' + r.middle_name : '') + ' ' + r.last_name;
+    document.getElementById('dvTitle').textContent     = fullName;
+    document.getElementById('dvId').textContent        = '#' + r.id;
+    document.getElementById('dvAvatar').textContent    = (r.first_name || '?')[0].toUpperCase();
+    document.getElementById('dvFullName').textContent  = fullName;
+    document.getElementById('dvEmail').textContent     = r.email    || '—';
+    document.getElementById('dvDob').textContent       = r.dob      || '—';
+    document.getElementById('dvGender').textContent    = r.gender   || '—';
+    document.getElementById('dvDistrict').textContent  = r.district || '—';
+    document.getElementById('dvAddress').textContent   = r.address  || '—';
+    document.getElementById('dvRegistered').textContent = r.created_at ? r.created_at.split('T')[0] : '—';
+    document.getElementById('reviewNotes').value = '';
+
+    setPhoto('photoFrontImg',  'photoFrontMissing',  r.id_photo_path,        'front',  'ID Front');
+    setPhoto('photoBackImg',   'photoBackMissing',   r.id_photo_back_path,   'back',   'ID Back');
+    setPhoto('photoSelfieImg', 'photoSelfieMissing', r.id_photo_selfie_path, 'selfie', 'Selfie with ID');
+
+    var actions = document.getElementById('dvActions');
+    if (r.is_verified) {
+      actions.innerHTML = '<div class="already-tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Resident is already verified.</div>';
+    } else {
+      actions.innerHTML =
+        '<button class="btn-action btn-approve" onclick="confirmAction(\'approve\')">' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Approve ID</button>' +
+        '<button class="btn-action btn-reject" onclick="confirmAction(\'reject\')">' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Reject</button>';
+    }
+  }
+
+  function setPhoto(imgId, missingId, path, key, label) {
+    var img = document.getElementById(imgId);
+    var missing = document.getElementById(missingId);
+    if (path) {
+      img.src = '/uploads/ids/' + path;
+      img.style.display = 'block';
+      missing.style.display = 'none';
+      lightboxPhotos[key] = { src: '/uploads/ids/' + path, label: label };
+    } else {
+      img.style.display = 'none';
+      missing.style.display = 'flex';
+      lightboxPhotos[key] = null;
+    }
+  }
+
+  function closeDetail() {
+    selectedId = null;
+    document.querySelectorAll('.q-row').forEach(function(r) { r.classList.remove('selected'); });
+    document.getElementById('detailPlaceholder').style.display = 'flex';
+    document.getElementById('detailView').style.display = 'none';
+  }
+
+  function openLightbox(key) {
+    var p = lightboxPhotos[key]; if (!p) return;
+    document.getElementById('lightboxImg').src = p.src;
+    document.getElementById('lightboxCaption').textContent = p.label;
+    document.getElementById('lightbox').classList.add('open');
+  }
+  function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+
+  var pendingAction = null;
+  function confirmAction(action) {
+    if (!selectedId) return;
+    var r = allResidents.find(function(x) { return x.id === selectedId; }); if (!r) return;
+    pendingAction = action;
+    var fullName = r.first_name + ' ' + r.last_name;
+    if (action === 'approve') { document.getElementById('approveTargetName').textContent = fullName; openModal('approveModal'); }
+    else { document.getElementById('rejectTargetName').textContent = fullName; openModal('rejectModal'); }
+  }
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function submitVerify(action) {
+    closeModal('approveModal'); closeModal('rejectModal');
+    if (!selectedId) return;
+    var note = document.getElementById('reviewNotes').value.trim();
+    var body = new URLSearchParams();
+    body.append('resident_id', String(selectedId));
+    body.append('action', action);
+    body.append('note', note);
+    fetch('/staff/verify', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: body.toString() })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data.ok) { showToast('error', data.error || 'Action failed.'); return; }
+        showToast('success', action === 'approve' ? 'Resident approved.' : 'Submission rejected.');
+        allResidents = allResidents.map(function(r) {
+          return r.id === selectedId ? Object.assign({}, r, { is_verified: action === 'approve' }) : r;
+        });
+        var prevId = selectedId;
+        closeDetail(); rebuildQueue(); updateStats();
+        var updated = allResidents.find(function(r) { return r.id === prevId; });
+        if (updated) selectResident(updated);
+      })
+      .catch(function() { showToast('error', 'Network error. Please try again.'); });
+  }
+
+  // ════════════════════════════════════════
+  // TAB 2: STAFF LOGS
+  // ════════════════════════════════════════
+  var allStaff = [];
+  var allLogs  = [];
+  var selectedStaffId = null;
+
+  function loadStaff() {
+    document.getElementById('staffList').innerHTML =
+      '<div class="q-state"><div class="spinner"></div><p class="qs-title">Loading staff…</p></div>';
+    fetch('/moderator/staff-list')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data.ok) {
+          document.getElementById('staffList').innerHTML =
+            '<div class="q-state"><div class="qs-icon">⚠️</div><p class="qs-title">Failed to load staff</p></div>';
+          return;
+        }
+        allStaff = data.staff || [];
+        renderStaffList(allStaff);
+      })
+      .catch(function() {
+        document.getElementById('staffList').innerHTML =
+          '<div class="q-state"><div class="qs-icon">⚠️</div><p class="qs-title">Connection error</p></div>';
+      });
+  }
+
+  function renderStaffList(list) {
+    var el = document.getElementById('staffList');
+    if (list.length === 0) {
+      el.innerHTML = '<div class="q-state"><div class="qs-icon">👤</div><p class="qs-title">No staff found</p></div>';
+      return;
+    }
+    el.innerHTML = '';
+    list.forEach(function(s) {
+      var row = document.createElement('div');
+      row.className = 'staff-row' + (s.id === selectedStaffId ? ' selected' : '');
+      row.dataset.id = s.id;
+      var initial = (s.first_name || '?')[0].toUpperCase();
+      row.innerHTML =
+        '<div class="q-avatar staff-av">' + escHtml(initial) + '</div>' +
+        '<div><div class="q-name">' + escHtml(s.first_name + ' ' + s.last_name) + '</div>' +
+        '<div class="q-meta">' + escHtml(s.email) + '</div></div>' +
+        '<span class="role-chip">' + escHtml(s.role) + '</span>';
+      row.onclick = function() { selectStaff(s); };
+      el.appendChild(row);
+    });
+  }
+
+  function filterStaffList() {
+    var q = document.getElementById('staffSearchInput').value.toLowerCase();
+    var filtered = allStaff.filter(function(s) {
+      return (s.first_name + ' ' + s.last_name).toLowerCase().includes(q) ||
+             s.email.toLowerCase().includes(q);
+    });
+    renderStaffList(filtered);
+  }
+
+  function selectStaff(s) {
+    selectedStaffId = s.id;
+    document.querySelectorAll('.staff-row').forEach(function(r) {
+      r.classList.toggle('selected', parseInt(r.dataset.id) === s.id);
+    });
+    var logsView = document.getElementById('logsView');
+    document.getElementById('logsPlaceholder').style.display = 'none';
+    logsView.style.display = 'flex';
+    document.getElementById('logsViewName').textContent = s.first_name + ' ' + s.last_name;
+    document.getElementById('logsViewSub').textContent  = s.email + ' · ' + s.role;
+    document.getElementById('logSearchInput').value = '';
+    document.getElementById('logsTableBody').innerHTML =
+      '<tr><td colspan="3" style="text-align:center;padding:2rem;"><div class="spinner" style="margin:0 auto;"></div></td></tr>';
+    document.getElementById('logsEmpty').style.display = 'none';
+
+    fetch('/moderator/staff-logs?staff_id=' + s.id)
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        allLogs = data.logs || [];
+        renderLogs(allLogs);
+      })
+      .catch(function() {
+        document.getElementById('logsTableBody').innerHTML =
+          '<tr><td colspan="3" style="text-align:center;color:var(--red);padding:1.5rem;">Failed to load logs.</td></tr>';
+      });
+  }
+
+  function renderLogs(logs) {
+    var tbody = document.getElementById('logsTableBody');
+    var empty = document.getElementById('logsEmpty');
+    if (logs.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'flex';
+      return;
+    }
+    empty.style.display = 'none';
+    tbody.innerHTML = '';
+    logs.forEach(function(l) {
+      var tr = document.createElement('tr');
+      var actionClass = l.action_type === 'approve' ? 'badge-approve' :
+                        l.action_type === 'reject'  ? 'badge-reject' : 'badge-default';
+      tr.innerHTML =
+        '<td><span class="log-action-badge ' + actionClass + '">' + escHtml(l.action_type) + '</span></td>' +
+        '<td class="log-desc">' + escHtml(l.description) + '</td>' +
+        '<td class="log-time">' + escHtml(formatTime(l.created_at)) + '</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function filterLogs() {
+    var q = document.getElementById('logSearchInput').value.toLowerCase();
+    var filtered = allLogs.filter(function(l) {
+      return l.description.toLowerCase().includes(q) ||
+             l.action_type.toLowerCase().includes(q);
+    });
+    renderLogs(filtered);
+  }
+
+  function formatTime(ts) {
+    if (!ts) return '—';
+    try {
+      var d = new Date(ts);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
+             ' ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    } catch(e) { return ts; }
+  }
+
+  // ════════════════════════════════════════
+  // TAB 3: LIVE ELECTION
+  // ════════════════════════════════════════
+  var electionRefreshTimer = null;
+
+  function loadElection() {
+    fetch('/moderator/election-live')
+      .then(function(r) { return r.json(); })
+      .then(function(data) { renderElection(data); })
+      .catch(function() {
+        document.getElementById('electionTitle').textContent = 'Could not load election data.';
+      });
+  }
+
+  function renderElection(data) {
+    var titleEl   = document.getElementById('electionTitle');
+    var subEl     = document.getElementById('electionSub');
+    var metaEl    = document.getElementById('electionMeta');
+    var contentEl = document.getElementById('electionContent');
+
+    if (!data.active) {
+      titleEl.textContent  = 'No Active Election';
+      subEl.textContent    = 'There is no ongoing election at the moment.';
+      metaEl.innerHTML     = '';
+      contentEl.innerHTML  =
+        '<div class="q-state" style="padding:4rem 0;">' +
+        '<div class="qs-icon">🗳️</div>' +
+        '<p class="qs-title">No active election</p>' +
+        '<p class="qs-sub">Election results will appear here once an election is running.</p>' +
+        '</div>';
+      return;
+    }
+
+    var e = data.election;
+    titleEl.textContent = e.title;
+    subEl.textContent   = 'Closes ' + formatTime(e.end_at);
+    metaEl.innerHTML    =
+      '<div class="live-pill"><span class="pulse-dot"></span>Live</div>' +
+      '<div class="vote-total-badge">' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        escHtml(String(e.total_votes)) + ' votes cast' +
+      '</div>';
+
+    if (!data.positions || data.positions.length === 0) {
+      contentEl.innerHTML =
+        '<div class="q-state" style="padding:4rem 0;">' +
+        '<div class="qs-icon">🙋</div>' +
+        '<p class="qs-title">No candidates yet</p>' +
+        '<p class="qs-sub">Results will appear once candidates are added.</p>' +
+        '</div>';
+      return;
+    }
+
+    var html = '<div class="results-grid">';
+    data.positions.forEach(function(pos) {
+      html += '<div class="result-card">';
+      html += '<div class="result-pos-label">' + escHtml(pos.position) + '</div>';
+      pos.candidates.forEach(function(c, i) {
+        var pct = c.percent || 0;
+        var barClass = i === 0 ? 'bar-lead' : 'bar-normal';
+        html +=
+          '<div class="result-row">' +
+            '<div class="result-identity">' +
+              '<div class="result-avatar">' + escHtml((c.full_name || '?')[0]) + '</div>' +
+              '<span class="result-name">' + escHtml(c.full_name) + '</span>' +
+            '</div>' +
+            '<div class="result-bar-track">' +
+              '<div class="result-bar ' + barClass + '" style="width:' + pct.toFixed(1) + '%"></div>' +
+            '</div>' +
+            '<span class="result-count">' +
+              escHtml(String(c.vote_count)) +
+              ' <span class="result-pct">(' + pct.toFixed(1) + '%)</span>' +
+            '</span>' +
+          '</div>';
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+    contentEl.innerHTML = html;
+
+    // Animate bars in
+    setTimeout(function() {
+      document.querySelectorAll('.result-bar').forEach(function(bar) {
+        var w = bar.style.width;
+        bar.style.width = '0';
+        setTimeout(function() { bar.style.width = w; }, 50);
+      });
+    }, 30);
+  }
+
+  // ════════════════════════════════════════
+  // TOAST
+  // ════════════════════════════════════════
+  function showToast(type, msg) {
+    var wrap = document.getElementById('toastWrap');
+    var t = document.createElement('div');
+    t.className = 'toast t-' + type;
+    t.innerHTML = '<div class="toast-dot"></div>' + escHtml(msg);
+    wrap.appendChild(t);
+    setTimeout(function() {
+      t.style.transition = 'opacity .3s'; t.style.opacity = '0';
+      setTimeout(function() { if (t.parentNode) wrap.removeChild(t); }, 320);
+    }, 3500);
+  }
+
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeLightbox();
+      closeModal('approveModal');
+      closeModal('rejectModal');
+    }
+  });
+
+  // ════════════════════════════════════════
+  // TAB 4: CANDIDATE VERIFICATION
+  // ════════════════════════════════════════
+  var allCandidates   = [];
+  var candFilter      = 'all';
+  var selectedCandId  = null;
+  var candLoading     = false;
+  var pendingCandAction = null;
+
+  function loadCandidates() {
+    if (candLoading) return;
+    candLoading = true;
+    fetch('/moderator/candidates')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        candLoading = false;
+        if (!data.ok) { showCandState('⚠️', 'Failed to load', data.error || 'Server error.'); return; }
+        allCandidates = data.candidates || [];
+        rebuildCandQueue(); updateCandStats();
+      })
+      .catch(function() {
+        candLoading = false;
+        showCandState('⚠️', 'Connection error', 'Could not reach the server.');
+      });
+  }
+
+  function showCandState(icon, title, sub) {
+    document.getElementById('candQueueList').innerHTML =
+      '<div class="q-state"><div class="qs-icon">' + icon + '</div>' +
+      '<p class="qs-title">' + escHtml(title) + '</p>' +
+      '<p class="qs-sub">' + escHtml(sub) + '</p></div>';
+  }
+
+  function setCandFilter(f, el) {
+    candFilter = f;
+    document.querySelectorAll('[data-cfilter]').forEach(function(i) { i.classList.remove('active'); });
+    el.classList.add('active');
+    rebuildCandQueue();
+  }
+
+  function rebuildCandQueue() {
+    var q = document.getElementById('candSearchInput').value.toLowerCase();
+    var filtered = allCandidates.filter(function(c) {
+      var mf = candFilter === 'all' ||
+        (candFilter === 'pending'  && !c.is_verified && c.status !== 'rejected') ||
+        (candFilter === 'verified' && c.is_verified) ||
+        (candFilter === 'rejected' && c.status === 'rejected');
+      var ms = !q ||
+        c.full_name.toLowerCase().includes(q) ||
+        c.email.toLowerCase().includes(q) ||
+        (c.position || '').toLowerCase().includes(q);
+      return mf && ms;
+    });
+
+    var cAll      = allCandidates.length;
+    var cPending  = allCandidates.filter(function(c) { return !c.is_verified && c.status !== 'rejected'; }).length;
+    var cVerified = allCandidates.filter(function(c) { return c.is_verified; }).length;
+    var cRejected = allCandidates.filter(function(c) { return c.status === 'rejected'; }).length;
+
+    document.getElementById('cfc-all').textContent      = cAll;
+    document.getElementById('cfc-pending').textContent  = cPending;
+    document.getElementById('cfc-verified').textContent = cVerified;
+    document.getElementById('cfc-rejected').textContent = cRejected;
+    document.getElementById('candQueueBadge').textContent =
+      filtered.length + ' entr' + (filtered.length === 1 ? 'y' : 'ies');
+
+    if (filtered.length === 0) {
+      if (cAll === 0) showCandState('🏛️', 'No applications yet', 'Candidate applications will appear here once filed.');
+      else if (q)    showCandState('🔍', 'No results found', 'Try a different name or position.');
+      else           showCandState('📭', 'Nothing here', 'No candidates match this filter.');
+      return;
+    }
+
+    var list = document.getElementById('candQueueList');
+    list.innerHTML = '';
+    filtered.forEach(function(cand) {
+      var row = document.createElement('div');
+      row.className = 'q-row' + (cand.id === selectedCandId ? ' selected' : '');
+      row.dataset.id = cand.id;
+      var initial = (cand.full_name || '?')[0].toUpperCase();
+      var stClass = cand.is_verified ? 'st-verified' :
+                    cand.status === 'rejected' ? 'st-rejected' : 'st-pending';
+      var stText  = cand.is_verified ? 'Verified' :
+                    cand.status === 'rejected' ? 'Rejected' : 'Pending';
+      row.innerHTML =
+        '<div class="q-avatar">' + escHtml(initial) + '</div>' +
+        '<div>' +
+          '<div class="q-name">' + escHtml(cand.full_name) + '</div>' +
+          '<div class="q-meta">' + escHtml(cand.position || '—') +
+            (cand.district ? ' &nbsp;·&nbsp; ' + escHtml(cand.district) : '') +
+            ' &nbsp;·&nbsp; ' + escHtml(cand.email) +
+          '</div>' +
+        '</div>' +
+        '<span class="status-tag ' + stClass + '">' + stText + '</span>';
+      row.onclick = function() { selectCandidate(cand); };
+      list.appendChild(row);
+    });
+  }
+
+  function updateCandStats() {
+    var cV = allCandidates.filter(function(c) { return c.is_verified; }).length;
+    var cP = allCandidates.filter(function(c) { return !c.is_verified && c.status !== 'rejected'; }).length;
+    var cR = allCandidates.filter(function(c) { return c.status === 'rejected'; }).length;
+    document.getElementById('cst-verified').textContent = cV;
+    document.getElementById('cst-pending').textContent  = cP;
+    document.getElementById('cst-rejected').textContent = cR;
+    document.getElementById('cst-total').textContent    = allCandidates.length;
+  }
+
+  function selectCandidate(cand) {
+    selectedCandId = cand.id;
+    document.querySelectorAll('#candQueueList .q-row').forEach(function(row) {
+      row.classList.toggle('selected', parseInt(row.dataset.id) === cand.id);
+    });
+    document.getElementById('candDetailPlaceholder').style.display = 'none';
+    document.getElementById('candDetailView').style.display = 'flex';
+
+    document.getElementById('cdvTitle').textContent    = cand.full_name;
+    document.getElementById('cdvId').textContent       = '#' + cand.id;
+    document.getElementById('cdvAvatar').textContent   = (cand.full_name || '?')[0].toUpperCase();
+    document.getElementById('cdvFullName').textContent = cand.full_name;
+    document.getElementById('cdvEmail').textContent    = cand.email     || '—';
+    document.getElementById('cdvPosition').textContent = cand.position  || '—';
+    document.getElementById('cdvDistrict').textContent = cand.district  || '—';
+    document.getElementById('cdvBallot').textContent   = cand.ballot_number || '—';
+    document.getElementById('cdvRef').textContent      = cand.ref_number    || '—';
+    document.getElementById('cdvMotto').textContent    = cand.motto         || '—';
+    document.getElementById('cdvFiled').textContent    = cand.created_at ? cand.created_at.split('T')[0] : '—';
+
+    var stText  = cand.is_verified ? 'Verified' : cand.status === 'rejected' ? 'Rejected' : 'Pending';
+    var stColor = cand.is_verified ? 'var(--accent)' : cand.status === 'rejected' ? 'var(--red)' : 'var(--amber)';
+    document.getElementById('cdvStatus').innerHTML =
+      '<span style="color:' + stColor + ';font-weight:700;">' + escHtml(stText) + '</span>';
+
+    // COC file
+    var cocWrap = document.getElementById('cdvCocWrap');
+    if (cand.coc_file_path) {
+      var ext = cand.coc_file_path.split('.').pop().toLowerCase();
+      if (ext === 'pdf') {
+        cocWrap.innerHTML =
+          '<a href="/uploads/coc/' + escHtml(cand.coc_file_path) + '" target="_blank" style="' +
+          'display:inline-flex;align-items:center;gap:.4rem;' +
+          'color:var(--accent);font-size:.83rem;font-weight:600;' +
+          'border:1px solid rgba(79,255,176,.25);border-radius:8px;' +
+          'padding:.4rem .8rem;background:rgba(79,255,176,.05);">' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' +
+          'View COC (PDF)</a>';
+      } else {
+        cocWrap.innerHTML =
+          '<img src="/uploads/coc/' + escHtml(cand.coc_file_path) + '" alt="COC" ' +
+          'style="max-width:100%;max-height:220px;border-radius:8px;border:1px solid var(--border);cursor:zoom-in;" ' +
+          'onclick="window.open(this.src,&apos;_blank&apos;)" />';
+      }
+    } else {
+      cocWrap.innerHTML = '<p style="font-size:.82rem;color:var(--muted);">No COC uploaded.</p>';
+    }
+
+    document.getElementById('candReviewNotes').value = '';
+
+    // Actions
+    var actions = document.getElementById('cdvActions');
+    if (cand.is_verified) {
+      actions.innerHTML =
+        '<div class="already-tag">' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        'Candidate is already verified.</div>';
+    } else if (cand.status === 'rejected') {
+      actions.innerHTML =
+        '<div class="already-tag" style="border-color:rgba(248,113,113,.3);color:var(--red);background:rgba(248,113,113,.06);">' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+        'Application was rejected.</div>' +
+        '<button class="btn-action btn-approve" style="margin-top:.75rem;" onclick="confirmCandAction(&apos;approve&apos;)">' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        'Re-approve</button>';
+    } else {
+      actions.innerHTML =
+        '<button class="btn-action btn-approve" onclick="confirmCandAction(&apos;approve&apos;)">' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        'Verify Candidate</button>' +
+        '<button class="btn-action btn-reject" onclick="confirmCandAction(&apos;reject&apos;)">' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+        'Reject</button>';
+    }
+  }
+
+  function closeCandDetail() {
+    selectedCandId = null;
+    document.querySelectorAll('#candQueueList .q-row').forEach(function(r) { r.classList.remove('selected'); });
+    document.getElementById('candDetailPlaceholder').style.display = 'flex';
+    document.getElementById('candDetailView').style.display = 'none';
+  }
+
+  function confirmCandAction(action) {
+    if (!selectedCandId) return;
+    var cand = allCandidates.find(function(x) { return x.id === selectedCandId; }); if (!cand) return;
+    pendingCandAction = action;
+    if (action === 'approve') {
+      document.getElementById('candApproveTargetName').textContent = cand.full_name;
+      openModal('candApproveModal');
+    } else {
+      document.getElementById('candRejectTargetName').textContent = cand.full_name;
+      openModal('candRejectModal');
+    }
+  }
+
+  function submitCandVerify(action) {
+    closeModal('candApproveModal'); closeModal('candRejectModal');
+    if (!selectedCandId) return;
+    var note = document.getElementById('candReviewNotes').value.trim();
+    var body = new URLSearchParams();
+    body.append('candidate_id', String(selectedCandId));
+    body.append('action', action);
+    body.append('note', note);
+    fetch('/moderator/candidates/verify', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: body.toString()
+    })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data.ok) { showToast('error', data.error || 'Action failed.'); return; }
+        showToast('success', action === 'approve' ? 'Candidate verified.' : 'Application rejected.');
+        allCandidates = allCandidates.map(function(c) {
+          if (c.id !== selectedCandId) return c;
+          return Object.assign({}, c, {
+            is_verified: action === 'approve',
+            status: action === 'approve' ? 'approved' : 'rejected'
+          });
+        });
+        var prevId = selectedCandId;
+        closeCandDetail(); rebuildCandQueue(); updateCandStats();
+        var updated = allCandidates.find(function(c) { return c.id === prevId; });
+        if (updated) selectCandidate(updated);
+      })
+      .catch(function() { showToast('error', 'Network error. Please try again.'); });
+  }
+
+  // Also add st-rejected css class to existing status tag styles (injected inline)
+  (function() {
+    var s = document.createElement('style');
+    s.textContent = '.st-rejected { background: rgba(248,113,113,.12); color: var(--red); border-color: rgba(248,113,113,.25); }';
+    document.head.appendChild(s);
+  })();
+
+  // Init
+  loadResidents();
+  setInterval(loadResidents, 30000);
+  // Auto-refresh election every 15s when on that tab
+  setInterval(function() {
+    if (activeTab === 'election') loadElection();
+  }, 15000);
+  </script>
+
+</body>
+</html>
+{{end}}

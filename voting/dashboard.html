@@ -1,0 +1,337 @@
+{{define "dashboard.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — BotoHan</title>
+  <link rel="stylesheet" href="/static/dashboard.css?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <nav class="navbar">
+    <a href="/dashboard" class="nav-logo">
+      <span class="logo-mark">B</span>
+      <span class="logo-text">otoHan</span>
+    </a>
+    <div class="nav-right">
+      <div class="nav-user">
+        <div class="nav-avatar">{{ slice .Resident.FirstName 0 1 }}</div>
+        <span class="nav-name">{{ .Resident.FirstName }} {{ .Resident.LastName }}</span>
+        {{ if .Resident.District }}
+        <span class="nav-district">{{ .Resident.District }}</span>
+        {{ end }}
+      </div>
+      <form action="/logout" method="POST">
+        <button type="submit" class="btn-logout">Log Out</button>
+      </form>
+    </div>
+  </nav>
+
+  {{ if .ActiveElection }}
+  <div class="status-ticker ticker-on">
+    <div class="ticker-track">
+      <span>🗳️ &nbsp; ELECTION IN PROGRESS — {{ .ActiveElection.Title }} &nbsp;•&nbsp; Ends: {{ .ActiveElection.EndAt.Format "January 2, 2006 3:04 PM" }} &nbsp;•&nbsp;</span>
+      <span>🗳️ &nbsp; ELECTION IN PROGRESS — {{ .ActiveElection.Title }} &nbsp;•&nbsp; Ends: {{ .ActiveElection.EndAt.Format "January 2, 2006 3:04 PM" }} &nbsp;•&nbsp;</span>
+      <span>🗳️ &nbsp; ELECTION IN PROGRESS — {{ .ActiveElection.Title }} &nbsp;•&nbsp; Ends: {{ .ActiveElection.EndAt.Format "January 2, 2006 3:04 PM" }} &nbsp;•&nbsp;</span>
+    </div>
+  </div>
+  {{ else }}
+  <div class="status-ticker ticker-off">
+    <div class="ticker-track">
+      <span>⏸️ &nbsp; NO ACTIVE ELECTION &nbsp;•&nbsp; Elections are not currently ongoing &nbsp;•&nbsp; Check back later &nbsp;•&nbsp;</span>
+      <span>⏸️ &nbsp; NO ACTIVE ELECTION &nbsp;•&nbsp; Elections are not currently ongoing &nbsp;•&nbsp; Check back later &nbsp;•&nbsp;</span>
+      <span>⏸️ &nbsp; NO ACTIVE ELECTION &nbsp;•&nbsp; Elections are not currently ongoing &nbsp;•&nbsp; Check back later &nbsp;•&nbsp;</span>
+    </div>
+  </div>
+  {{ end }}
+
+  <main class="main-content">
+
+    <div class="welcome-header reveal-fade">
+      <div>
+        <h1>Good day, <span class="accent">{{ .Resident.FirstName }}</span>. 👋</h1>
+        <p>Welcome to your voter dashboard. Cast your vote for each position and watch the live results update in real time.</p>
+      </div>
+      <div class="header-badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="1.5"/></svg>
+        Verified Voter
+      </div>
+    </div>
+
+    {{ if .Flash }}
+    <div class="flash flash-{{ .Flash.Type }} reveal-fade">
+      {{ if eq .Flash.Type "success" }}
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><polyline points="22 4 12 14.01 9 11.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      {{ else }}
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      {{ end }}
+      <span>{{ .Flash.Message }}</span>
+    </div>
+    {{ end }}
+
+    {{ if .ActiveElection }}
+
+    <div class="section-header reveal-fade">
+      <div>
+        <h2>{{ .ActiveElection.Title }}</h2>
+        <p class="section-sub">{{ if .ActiveElection.Description }}{{ .ActiveElection.Description }}{{ else }}Cast your vote for each position. You may vote once per position.{{ end }}</p>
+        {{ if .CandidateGroups }}
+        <div class="progress-chips">
+          {{ range .CandidateGroups }}
+          {{ $voted := index $.VotedPositions .Position }}
+          {{ if $voted }}
+          <span class="chip chip-done">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            {{ .Position }}
+          </span>
+          {{ else }}
+          <span class="chip chip-pending">{{ .Position }}</span>
+          {{ end }}
+          {{ end }}
+        </div>
+        {{ end }}
+      </div>
+      <div class="election-deadline">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Closes {{ .ActiveElection.EndAt.Format "Jan 2, 2006 3:04 PM" }}
+      </div>
+    </div>
+
+    <div class="ballot-layout reveal-fade">
+
+      <!-- LEFT: Ballot -->
+      <div class="ballot-col">
+        {{ if .CandidateGroups }}
+        {{ range .CandidateGroups }}
+        {{ $pos   := .Position }}
+        {{ $voted := index $.VotedPositions $pos }}
+
+        <div class="position-section">
+
+          <div class="pos-divider">
+            <div class="pos-pill {{ if $voted }}pos-pill-done{{ end }}">
+              {{ if $voted }}
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              {{ else }}
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>
+              {{ end }}
+              {{ $pos }}{{ if $voted }} — Voted{{ end }}
+            </div>
+            <div class="pos-line"></div>
+          </div>
+
+          {{ if $voted }}
+          <div class="pos-voted-note">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><polyline points="22 4 12 14.01 9 11.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Your vote for {{ $pos }} has been submitted.
+          </div>
+          {{ end }}
+
+          <div class="candidates-grid">
+            {{ range .Candidates }}
+            <div class="candidate-card {{ if $voted }}card-dimmed{{ end }}">
+              <div class="candidate-avatar">{{ slice .FullName 0 1 }}</div>
+              <div class="candidate-info">
+                <p class="candidate-name">{{ .FullName }}</p>
+                <p class="candidate-pos-tag">{{ if .Position }}{{ .Position }}{{ else }}Candidate{{ end }}</p>
+                {{ if .District }}<p class="candidate-district">📍 {{ .District }}</p>{{ end }}
+                {{ if .Platform }}<p class="candidate-platform">{{ .Platform }}</p>{{ end }}
+              </div>
+              {{ if not $voted }}
+              <form action="/vote" method="POST" class="vote-form"
+                    onsubmit="return confirmVote(this,'{{ .FullName }}','{{ $pos }}')">
+                <input type="hidden" name="election_id"  value="{{ $.ActiveElection.ID }}" />
+                <input type="hidden" name="candidate_id" value="{{ .ID }}" />
+                <button type="submit" class="btn-vote">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Vote
+                </button>
+              </form>
+              {{ else }}
+              <div class="vote-cast-badge">Voted ✓</div>
+              {{ end }}
+            </div>
+            {{ end }}
+          </div>
+
+        </div>
+        {{ end }}
+
+        {{ else }}
+        <div class="empty-state">
+          <div class="empty-icon">🗳️</div>
+          <p class="empty-title">No candidates yet.</p>
+          <p class="empty-sub">Candidates have not been registered for this election. Check back soon.</p>
+        </div>
+        {{ end }}
+      </div>
+
+      <!-- RIGHT: Live Results panel -->
+      <aside class="live-col">
+        <div class="live-panel" id="livePanel">
+          <div class="live-panel-hdr">
+            <div class="live-title-row">
+              <span class="live-dot"></span>
+              <span class="live-title-text">Live Results</span>
+            </div>
+            <div class="sync-row" id="syncRow">
+              <div class="sync-spinner" id="syncSpinner"></div>
+              <span id="syncLabel">Connecting…</span>
+            </div>
+          </div>
+          <div class="live-panel-body" id="livePanelBody">
+            <div class="live-loading">Loading…</div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+    {{ else }}
+    <div class="no-election reveal-fade">
+      <div class="no-election-inner">
+        <div class="no-election-icon">📋</div>
+        <h2>No election is currently active.</h2>
+        <p>When an election starts, it will appear here and you'll be able to cast your votes.</p>
+      </div>
+    </div>
+    {{ end }}
+
+  </main>
+
+  <!-- Vote confirmation modal -->
+  <div class="modal-backdrop" id="voteModal">
+    <div class="modal">
+      <div class="modal-icon">🗳️</div>
+      <h3 class="modal-title">Confirm your vote</h3>
+      <p class="modal-body">
+        You are about to vote for <strong id="modalCandidate"></strong>
+        for the position of <strong id="modalPosition"></strong>.
+        This action <em>cannot be undone</em>.
+      </p>
+      <div class="modal-actions">
+        <button class="btn-modal-cancel"  id="modalCancel">Cancel</button>
+        <button class="btn-modal-confirm" id="modalConfirm">Yes, cast my vote</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // ─── VOTE MODAL ────────────────────────────────────────────
+  var _pf = null;
+  function confirmVote(form, cand, pos) {
+    _pf = form;
+    document.getElementById('modalCandidate').textContent = cand;
+    document.getElementById('modalPosition').textContent  = pos;
+    document.getElementById('voteModal').classList.add('active');
+    return false;
+  }
+  document.getElementById('modalCancel').addEventListener('click', function() {
+    document.getElementById('voteModal').classList.remove('active'); _pf = null;
+  });
+  document.getElementById('modalConfirm').addEventListener('click', function() {
+    if (!_pf) return;
+    this.textContent = 'Submitting…'; this.disabled = true; _pf.submit();
+  });
+  document.getElementById('voteModal').addEventListener('click', function(e) {
+    if (e.target === this) { this.classList.remove('active'); _pf = null; }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      document.getElementById('voteModal').classList.remove('active'); _pf = null;
+    }
+  });
+
+  // ─── LIVE RESULTS — 3-SECOND DB SYNC ──────────────────────
+  //
+  // Polls /api/dashboard-live every 3 s. The server re-queries
+  // the DB each time and returns the latest vote counts plus
+  // which positions this resident has already voted for.
+  //
+  //  • active:false  → election ended; reload to show final state
+  //  • redirect      → session expired; go to login
+  //  • network error → silent retry on next tick
+  // ──────────────────────────────────────────────────────────
+  var _syncRow     = document.getElementById('syncRow');
+  var _syncSpinner = document.getElementById('syncSpinner');
+  var _syncLabel   = document.getElementById('syncLabel');
+  var _liveBody    = document.getElementById('livePanelBody');
+
+  function _pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function _now() {
+    var d = new Date();
+    return _pad(d.getHours()) + ':' + _pad(d.getMinutes()) + ':' + _pad(d.getSeconds());
+  }
+  function _esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function _setSyncing(on) {
+    _syncSpinner.style.display = on ? 'block' : 'none';
+    if (on) _syncRow.classList.add('syncing');
+    else    _syncRow.classList.remove('syncing');
+  }
+
+  function _renderResults(positions) {
+    if (!positions || !positions.length) {
+      _liveBody.innerHTML = '<div class="live-empty">No votes cast yet.</div>';
+      return;
+    }
+    var h = '';
+    positions.forEach(function(pos) {
+      var max = 0;
+      pos.candidates.forEach(function(c) { if (c.vote_count > max) max = c.vote_count; });
+
+      h += '<div class="lr-block">';
+      h += '<div class="lr-pos-label">' + _esc(pos.position) + '</div>';
+      pos.candidates.forEach(function(c, i) {
+        var top = max > 0 && c.vote_count === max;
+        var pct = (Math.round(c.percent * 10) / 10).toFixed(1);
+        h += '<div class="lr-row' + (top ? ' lr-top' : '') + '">';
+        h +=   '<span class="lr-rank">' + (i + 1) + '</span>';
+        h +=   '<span class="lr-name" title="' + _esc(c.full_name) + '">' + _esc(c.full_name) + '</span>';
+        h +=   '<div class="lr-bar-wrap"><div class="lr-bar-bg">';
+        h +=     '<div class="lr-bar-fill' + (top ? ' lr-bar-top' : '') + '" style="width:' + pct + '%"></div>';
+        h +=   '</div></div>';
+        h +=   '<span class="lr-votes">' + c.vote_count;
+        h +=     '<span class="lr-pct"> (' + pct + '%)</span>';
+        h +=   '</span>';
+        h += '</div>';
+      });
+      h += '</div>';
+    });
+    _liveBody.innerHTML = h;
+  }
+
+  function _syncLive() {
+    _setSyncing(true);
+    fetch('/api/dashboard-live', { credentials: 'same-origin' })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        _setSyncing(false);
+        _syncLabel.textContent = 'Updated ' + _now();
+        if (d.redirect) { window.location.href = d.redirect; return; }
+        if (!d.ok)       return;
+        if (!d.active)  { window.location.reload(); return; }
+        _renderResults(d.positions);
+      })
+      .catch(function() {
+        _setSyncing(false);
+        _syncLabel.textContent = 'Sync error — retrying…';
+      });
+  }
+
+  _syncLive();
+  setInterval(_syncLive, 3000);
+  </script>
+</body>
+</html>
+{{end}}

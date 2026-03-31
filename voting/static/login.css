@@ -1,0 +1,395 @@
+/* ═══════════════════════════════════════════════════════════
+   BotoHan — login.css
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  --clr-bg:           #08090d;
+  --clr-surface:      #0f111a;
+  --clr-surface2:     #161923;
+  --clr-surface3:     #1c2030;
+  --clr-border:       rgba(255,255,255,.07);
+  --clr-border-focus: rgba(79,255,176,.45);
+  --clr-text:         #e8eaf0;
+  --clr-muted:        rgba(232,234,240,.45);
+  --clr-accent:       #4fffb0;
+  --clr-accent3:      #a78bfa;
+  --clr-error:        #f87171;
+
+  --font-display: 'Syne', sans-serif;
+  --font-body:    'DM Sans', sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 48px;
+
+  --ease-out-expo: cubic-bezier(.16,1,.3,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--clr-bg);
+  color: var(--clr-text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--clr-bg); }
+::-webkit-scrollbar-thumb { background: var(--clr-accent); border-radius: 99px; }
+
+/* ── Background ─────────────────────────────────────────────── */
+.bg-grid {
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(79,255,176,.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,255,176,.02) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+.bg-blob {
+  position: fixed; border-radius: 50%;
+  filter: blur(110px); pointer-events: none; z-index: 0;
+  animation: blobFloat 18s ease-in-out infinite alternate;
+}
+.blob-1 {
+  width: 650px; height: 650px;
+  background: radial-gradient(circle, rgba(79,255,176,.06) 0%, transparent 70%);
+  bottom: -10%; right: -15%;
+}
+.blob-2 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(167,139,250,.07) 0%, transparent 70%);
+  top: -5%; left: -10%;
+  animation-delay: -9s;
+}
+
+@keyframes blobFloat {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(30px,20px) scale(1.07); }
+}
+
+nav, main { position: relative; z-index: 1; }
+
+/* ── Navbar ─────────────────────────────────────────────────── */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.1rem 2.5rem;
+  background: rgba(8,9,13,.75);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.nav-logo {
+  display: flex; align-items: center; gap: .35rem;
+  font-family: var(--font-display); font-weight: 800; font-size: 1.25rem;
+}
+
+.logo-mark {
+  display: grid; place-items: center;
+  width: 32px; height: 32px;
+  background: var(--clr-accent); color: #06090f;
+  border-radius: var(--radius-sm);
+  font-size: .95rem; font-weight: 800;
+}
+
+.nav-register-hint { font-size: .85rem; color: var(--clr-muted); transition: color .2s; }
+.nav-register-hint span { color: var(--clr-accent); font-weight: 600; }
+.nav-register-hint:hover { color: var(--clr-text); }
+
+/* ── Page Layout ────────────────────────────────────────────── */
+.page-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  min-height: 100vh;
+  padding-top: 60px;
+}
+
+/* ── Brand Panel ────────────────────────────────────────────── */
+.brand-panel {
+  background: linear-gradient(160deg, var(--clr-surface) 0%, rgba(79,255,176,.03) 100%);
+  border-right: 1px solid var(--clr-border);
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 5rem 3.5rem 3rem;
+  position: sticky; top: 60px;
+  height: calc(100vh - 60px);
+  overflow: hidden;
+}
+
+.brand-icon {
+  font-size: 3rem; margin-bottom: 2rem; display: block;
+  animation: floatIcon 4s ease-in-out infinite alternate;
+}
+
+@keyframes floatIcon {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-8px); }
+}
+
+.brand-content h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 2.8vw, 2.6rem);
+  font-weight: 800; line-height: 1.1; letter-spacing: -.025em;
+  margin-bottom: 1rem;
+}
+
+.brand-content p {
+  color: var(--clr-muted); font-size: .95rem;
+  line-height: 1.7; margin-bottom: 2rem; max-width: 360px;
+}
+
+.brand-status {
+  display: inline-flex; align-items: center; gap: .55rem;
+  padding: .35rem .9rem;
+  background: rgba(79,255,176,.06);
+  border: 1px solid rgba(79,255,176,.15);
+  border-radius: var(--radius-xl);
+  font-size: .8rem; color: var(--clr-accent);
+  font-weight: 500; margin-bottom: 2rem;
+}
+
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--clr-accent);
+  box-shadow: 0 0 8px rgba(79,255,176,.7);
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 8px rgba(79,255,176,.7); }
+  50%       { opacity: .6; transform: scale(.8); box-shadow: 0 0 4px rgba(79,255,176,.3); }
+}
+
+.brand-features { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+.brand-features li {
+  display: flex; align-items: flex-start; gap: .8rem;
+  font-size: .87rem; color: var(--clr-muted); line-height: 1.55;
+}
+
+.feat-dot {
+  flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--clr-accent); margin-top: .4em;
+  box-shadow: 0 0 8px rgba(79,255,176,.4);
+}
+
+.brand-footer { padding-top: 2rem; }
+.back-link { font-size: .83rem; color: var(--clr-muted); transition: color .2s; }
+.back-link:hover { color: var(--clr-accent); }
+
+/* ── Form Panel ─────────────────────────────────────────────── */
+.form-panel {
+  overflow-y: auto;
+  padding: 4rem 3rem;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.form-card { width: 100%; max-width: 460px; }
+
+.form-header { margin-bottom: 2rem; }
+.form-header h1 {
+  font-family: var(--font-display); font-size: 1.9rem;
+  font-weight: 800; letter-spacing: -.025em; margin-bottom: .4rem;
+}
+.form-header p { font-size: .88rem; color: var(--clr-muted); line-height: 1.6; }
+
+/* ── Alerts ─────────────────────────────────────────────────── */
+.alert {
+  display: flex; align-items: flex-start; gap: .65rem;
+  padding: .85rem 1rem; border-radius: var(--radius-md);
+  font-size: .86rem; margin-bottom: 1.5rem;
+  border: 1px solid; line-height: 1.5;
+}
+.alert svg { flex-shrink: 0; margin-top: .15em; }
+
+.alert-success {
+  background: rgba(79,255,176,.07);
+  border-color: rgba(79,255,176,.2);
+  color: var(--clr-accent);
+}
+.alert-error {
+  background: rgba(248,113,113,.07);
+  border-color: rgba(248,113,113,.2);
+  color: var(--clr-error);
+}
+
+/* ── Form ───────────────────────────────────────────────────── */
+.login-form { display: flex; flex-direction: column; gap: 1.25rem; }
+
+.form-group { display: flex; flex-direction: column; gap: .35rem; }
+
+/* ── Label row — label + forgot link side by side, STABLE width ── */
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* Fixed height prevents any reflow when input type changes */
+  height: 1.4rem;
+  margin-bottom: .35rem;
+}
+
+label {
+  font-size: .8rem; font-weight: 600;
+  color: var(--clr-text);
+  letter-spacing: .025em; text-transform: uppercase;
+  /* Prevent label from stretching to fill flex space */
+  flex-shrink: 0;
+}
+
+/* Standalone label (email field) keeps same style */
+.form-group > label {
+  display: block;
+  margin-bottom: .35rem;
+}
+
+.forgot-link {
+  font-size: .78rem; font-weight: 500;
+  color: var(--clr-accent);
+  letter-spacing: 0; text-transform: none;
+  transition: opacity .2s;
+  white-space: nowrap;
+}
+.forgot-link:hover { opacity: .7; }
+
+/* ── Inputs ─────────────────────────────────────────────────── */
+input[type="email"],
+input[type="password"],
+input[type="text"] {
+  /* text type is used when showing password — must match password styling exactly */
+  width: 100%;
+  background: var(--clr-surface2);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: .8rem 1rem;
+  color: var(--clr-text);
+  font-family: var(--font-body);
+  font-size: .92rem;
+  /* Fixed height so toggling password/text type never changes box size */
+  height: 46px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input::placeholder { color: rgba(232,234,240,.2); }
+input:focus {
+  border-color: var(--clr-border-focus);
+  background: var(--clr-surface3);
+  box-shadow: 0 0 0 3px rgba(79,255,176,.08);
+}
+
+/* ── Password wrapper ───────────────────────────────────────── */
+.input-password-wrapper {
+  position: relative;
+}
+
+/* Both the dots input and the plain-text input share identical styling.
+   Since we only ever show ONE at a time via display:none, the wrapper
+   height is always determined by whichever is visible — and because
+   both inputs have the exact same height/padding, nothing ever shifts. */
+.input-password-wrapper input[type="password"],
+.input-password-wrapper input[type="text"] {
+  padding-right: 3rem;
+}
+
+.toggle-pw {
+  position: absolute; right: .85rem; top: 50%;
+  transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  color: var(--clr-muted); padding: .25rem;
+  display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px;
+  transition: color .2s;
+  z-index: 1;
+}
+.toggle-pw:hover { color: var(--clr-accent); }
+
+/* ── Field error ────────────────────────────────────────────── */
+.field-error {
+  font-size: .75rem; color: var(--clr-error);
+  min-height: 1em; line-height: 1.4;
+  margin-top: .2rem;
+}
+
+/* ── Submit button ──────────────────────────────────────────── */
+.btn-submit {
+  display: flex; align-items: center; justify-content: center; gap: .6rem;
+  width: 100%; padding: .9rem 2rem;
+  background: var(--clr-accent); color: #06090f;
+  font-family: var(--font-display); font-size: 1rem; font-weight: 700;
+  border: none; border-radius: var(--radius-xl);
+  cursor: pointer; letter-spacing: .01em;
+  margin-top: .25rem;
+  transition: background .25s, transform .25s, box-shadow .25s;
+}
+.btn-submit:hover {
+  background: #7bffca;
+  transform: translateY(-2px);
+  box-shadow: 0 0 32px rgba(79,255,176,.4);
+}
+.btn-submit:active { transform: translateY(0); }
+
+/* ── Divider ────────────────────────────────────────────────── */
+.divider {
+  display: flex; align-items: center; gap: 1rem;
+  margin: 1.5rem 0 1.25rem;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--clr-border);
+}
+.divider span {
+  font-size: .75rem; color: var(--clr-muted);
+  text-transform: uppercase; letter-spacing: .08em;
+}
+
+/* ── Footer notes ───────────────────────────────────────────── */
+.form-footer-note {
+  text-align: center; font-size: .85rem; color: var(--clr-muted);
+}
+.form-footer-note a { color: var(--clr-accent); font-weight: 600; transition: opacity .2s; }
+.form-footer-note a:hover { opacity: .75; }
+
+.admin-note {
+  text-align: center; font-size: .78rem;
+  color: rgba(232,234,240,.2);
+  margin-top: .75rem;
+}
+.admin-note a { color: rgba(232,234,240,.3); transition: color .2s; }
+.admin-note a:hover { color: var(--clr-muted); }
+
+/* ── Animations ─────────────────────────────────────────────── */
+.reveal-fade { animation: fadeUp .7s cubic-bezier(.16,1,.3,1) both; }
+.delay-1     { animation-delay: .12s; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .page-layout { grid-template-columns: 1fr; padding-top: 60px; }
+  .brand-panel {
+    position: static; height: auto;
+    padding: 3rem 2rem 2.5rem;
+    border-right: none; border-bottom: 1px solid var(--clr-border);
+  }
+  .brand-content h2 { font-size: 1.7rem; }
+  .brand-footer { display: none; }
+  .form-panel { padding: 2.5rem 1.5rem 3rem; align-items: flex-start; }
+}
+
+@media (max-width: 540px) {
+  .navbar { padding: .9rem 1.25rem; }
+  .nav-register-hint { font-size: .78rem; }
+  .form-panel { padding: 2rem 1rem 3rem; }
+}

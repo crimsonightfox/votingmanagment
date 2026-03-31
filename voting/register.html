@@ -1,0 +1,738 @@
+{{define "register.html"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — BotoHan</title>
+  <link rel="stylesheet" href="/static/register.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Inline field errors ── */
+    .field-error {
+      display: flex;
+      align-items: center;
+      gap: .38rem;
+      font-size: .76rem;
+      color: var(--clr-error);
+      min-height: 1.1em;
+      margin-top: .28rem;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity .22s ease, transform .22s ease;
+      pointer-events: none;
+      line-height: 1.4;
+    }
+    .field-error.visible { opacity: 1; transform: translateY(0); }
+    .field-error svg { flex-shrink: 0; }
+
+    /* ── Invalid ring on inputs/selects ── */
+    input.input-invalid,
+    select.input-invalid {
+      border-color: rgba(248,113,113,.55) !important;
+      box-shadow: 0 0 0 3px rgba(248,113,113,.08) !important;
+    }
+
+    /* ── Shake animation ── */
+    @keyframes inputShake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-5px); }
+      40%      { transform: translateX(5px); }
+      60%      { transform: translateX(-3px); }
+      80%      { transform: translateX(3px); }
+    }
+    .input-shake { animation: inputShake .35s ease; }
+
+    /* ── Character counter ── */
+    .char-counter {
+      font-size: .7rem;
+      color: var(--clr-muted);
+      text-align: right;
+      margin-top: .18rem;
+      opacity: 0;
+      transition: opacity .2s;
+      pointer-events: none;
+      line-height: 1;
+    }
+    .char-counter.visible { opacity: 1; }
+    .char-counter.warn    { color: var(--clr-error); }
+    .char-counter.almost  { color: #fbbf24; }
+
+    /* ── Upload zone invalid ring ── */
+    .id-upload-zone.zone-invalid {
+      border-color: rgba(248,113,113,.5) !important;
+      box-shadow: 0 0 0 3px rgba(248,113,113,.07) !important;
+    }
+
+    /* ── Top banner ── */
+    .alert {
+      display: none;
+      align-items: flex-start;
+      gap: .65rem;
+      padding: .85rem 1rem;
+      border-radius: 14px;
+      font-size: .86rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid;
+      line-height: 1.5;
+      animation: alertSlideIn .28s cubic-bezier(.16,1,.3,1) both;
+    }
+    .alert.show { display: flex; }
+    @keyframes alertSlideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .alert-error {
+      background: rgba(248,113,113,.07);
+      border-color: rgba(248,113,113,.2);
+      color: var(--clr-error);
+    }
+    .alert svg { flex-shrink: 0; margin-top: .15em; }
+
+    /* ── Submit spinner ── */
+    .btn-submit .btn-spinner {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(6,9,15,.3);
+      border-top-color: #06090f;
+      border-radius: 50%;
+      animation: btnSpin .65s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes btnSpin { to { transform: rotate(360deg); } }
+    .btn-submit.loading .btn-label   { display: none; }
+    .btn-submit.loading .btn-arrow   { display: none; }
+    .btn-submit.loading .btn-spinner { display: block; }
+    .btn-submit.loading { pointer-events: none; opacity: .85; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <!-- ─── PRIVACY POLICY OVERLAY ─────────────────────────────── -->
+  <div class="overlay-backdrop" id="privacyBackdrop">
+    <div class="overlay-modal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+      <div class="overlay-header">
+        <h2 id="privacyTitle">Privacy Policy</h2>
+        <button class="overlay-close" id="privacyClose" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="overlay-body">
+        <p class="overlay-updated">Last updated: January 2025</p>
+        <h3>1. Introduction</h3>
+        <p>BotoHan ("the Platform") is a city digital voting management system operated for the exclusive use of registered city residents. This Privacy Policy explains how we collect, use, store, and protect your personal information when you register and use the Platform.</p>
+        <h3>2. Information We Collect</h3>
+        <p>When you register, we collect the following personal information:</p>
+        <ul>
+          <li>Full name (first, middle, last)</li>
+          <li>Date of birth</li>
+          <li>Gender</li>
+          <li>District / Zone and residential address</li>
+          <li>Email address</li>
+          <li>Three ID verification photos: front of valid government-issued ID, back of ID, and a selfie holding the ID</li>
+          <li>A securely hashed password (your actual password is never stored in plain text)</li>
+        </ul>
+        <h3>3. How We Use Your Information</h3>
+        <p>Your information is used solely for the following purposes:</p>
+        <ul>
+          <li>To verify your identity as an eligible city resident and registered voter</li>
+          <li>To allow you to participate in official municipal elections</li>
+          <li>To prevent duplicate registrations and fraudulent voting</li>
+          <li>To maintain official municipal voter records as required by local governance</li>
+        </ul>
+        <h3>4. ID Photo Storage</h3>
+        <p>All three ID verification photos are stored securely and are accessible only to authorized municipal election staff for identity verification. They are not shared with any third party and are not used for any purpose beyond confirming your eligibility to vote.</p>
+        <h3>5. Voting Anonymity</h3>
+        <p>All cast votes are anonymized. While we record that you have voted (to prevent double voting), your actual vote selection is not linked to your identity in any retrievable way.</p>
+        <h3>6. Data Sharing</h3>
+        <p>We do not sell, rent, or share your personal information with any third-party organizations or advertisers. Your data may be shared with higher local government units (LGU) only when legally required for official election reporting purposes.</p>
+        <h3>7. Data Security</h3>
+        <p>We take reasonable technical and organizational measures to protect your personal data from unauthorized access, loss, or misuse. ID photos are stored in a secured directory not publicly accessible via the web.</p>
+        <h3>8. Data Retention</h3>
+        <p>Your data is retained for as long as you remain a registered voter. You may request deletion of your account and associated data by contacting the municipal election administrator.</p>
+        <h3>9. Your Rights</h3>
+        <p>You have the right to access the personal information we hold about you, request corrections to inaccurate data, and request deletion of your account. To exercise these rights, contact your municipal election office directly.</p>
+        <h3>10. Contact</h3>
+        <p>For questions or concerns about this Privacy Policy, please contact the municipal election office or reach out through the Contact page on this Platform.</p>
+      </div>
+      <div class="overlay-footer">
+        <button class="btn-overlay-close" id="privacyCloseBtn">I Understand</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── NAVBAR ──────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <a href="/" class="nav-logo">
+      <span class="logo-mark">B</span>
+      <span class="logo-text">otoHan</span>
+    </a>
+    <a href="/login" class="nav-login-hint">
+      Already have an account? <span>Log in →</span>
+    </a>
+  </nav>
+
+  <!-- ─── REGISTER LAYOUT ──────────────────────────────────────── -->
+  <main class="page-layout">
+
+    <aside class="brand-panel reveal-fade">
+      <div class="brand-content">
+        <div class="brand-icon">🏙️</div>
+        <h2>Vote for your<br/>municipal officials.</h2>
+        <p>Register once, vote securely in the official municipal election. Your identity is verified strictly to protect the integrity of every vote.</p>
+        <ul class="brand-features">
+          <li><span class="feat-dot"></span><span>Three-photo ID verification — front, back, and selfie with ID.</span></li>
+          <li><span class="feat-dot"></span><span>All votes are anonymized. No one can see how you voted.</span></li>
+          <li><span class="feat-dot"></span><span>Verified by municipal election staff before your account is activated.</span></li>
+        </ul>
+      </div>
+      <div class="brand-footer">
+        <a href="/" class="back-link">← Back to home</a>
+      </div>
+    </aside>
+
+    <section class="form-panel">
+      <div class="form-card reveal-fade delay-1">
+
+        <div class="form-header">
+          <h1>Create your account</h1>
+          <p>Fill in your details exactly as they appear on your valid government-issued ID.</p>
+        </div>
+
+        <div class="alert alert-error" id="formAlert">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span id="formAlertMsg"></span>
+        </div>
+
+        <form class="register-form" action="/register" method="POST" enctype="multipart/form-data" id="registerForm" novalidate>
+
+          <!--
+            ╔══════════════════════════════════════════════════════╗
+            ║  FILE INPUTS — placed here, OUTSIDE the zone divs   ║
+            ║                                                      ║
+            ║  ROOT CAUSE OF THE DOUBLE-OPEN BUG:                 ║
+            ║  When <input type="file"> lives INSIDE a div that   ║
+            ║  calls input.click() on its own click, the browser  ║
+            ║  fires two open-picker events:                       ║
+            ║    1. Native click bubbles up to the input child    ║
+            ║    2. Explicit input.click() in the handler         ║
+            ║  The second open closes the first → the picker      ║
+            ║  re-opens empty, requiring a second file selection. ║
+            ║                                                      ║
+            ║  FIX: inputs live here (outside zone divs).         ║
+            ║  Zone clicks only trigger input.click() once.       ║
+            ║  Still inside <form> so multipart upload works.     ║
+            ╚══════════════════════════════════════════════════════╝
+          -->
+          <input type="file" id="idPhotoFront"  name="id_photo"        accept="image/jpeg,image/png,image/webp" style="display:none;" required />
+          <input type="file" id="idPhotoBack"   name="id_photo_back"   accept="image/jpeg,image/png,image/webp" style="display:none;" required />
+          <input type="file" id="idPhotoSelfie" name="id_photo_selfie" accept="image/jpeg,image/png,image/webp" style="display:none;" required />
+
+          <!-- ── Personal Information ── -->
+          <div class="form-section-label">Personal Information</div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName">First Name</label>
+              <input type="text" id="firstName" name="first_name" placeholder="Juan" autocomplete="given-name" maxlength="50" required />
+              <div class="char-counter" id="counter-firstName"></div>
+              <span class="field-error" id="err-firstName"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fe-msg"></span></span>
+            </div>
+            <div class="form-group">
+              <label for="lastName">Last Name</label>
+              <input type="text" id="lastName" name="last_name" placeholder="dela Cruz" autocomplete="family-name" maxlength="50" required />
+              <div class="char-counter" id="counter-lastName"></div>
+              <span class="field-error" id="err-lastName"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fe-msg"></span></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="middleName">Middle Name <span class="optional">(optional)</span></label>
+            <input type="text" id="middleName" name="middle_name" placeholder="Santos" autocomplete="additional-name" maxlength="50" />
+            <div class="char-counter" id="counter-middleName"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dob">Date of Birth</label>
+              <input type="date" id="dob" name="dob" required />
+              <span class="field-error" id="err-dob"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fe-msg"></span></span>
+            </div>
+            <div class="form-group">
+              <label for="gender">Gender</label>
+              <div class="select-wrapper">
+                <select id="gender" name="gender" required>
+                  <option value="" disabled selected>Select gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="prefer_not">Prefer not to say</option>
+                </select>
+                <svg class="select-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <span class="field-error" id="err-gender"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fe-msg"></span></span>
+            </div>
+          </div>
+
+          <!-- ── Location ── -->
+          <div class="form-divider"><span>Location</span></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="district">District / Zone</label>
+              <div class="select-wrapper">
+                <select id="district" name="district" required>
+                  <option value="" disabled selected>Select your district…</option>
+                  <option value="District 1">District 1</option>
+                  <option value="District 2">District 2</option>
+                  <option value="District 3">District 3</option>
+                  <option value="District 4">District 4</option>
+                  <option value="District 5">District 5</option>
+                  <option value="District 6">District 6</option>
+                </select>
+                <svg class="select-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <span class="field-error" id="err-district"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fe-msg"></span></span>
+            </div>
+            <div class="form-group">
+              <label for="address">Street Address</label>
+              <input type="text" id="address" name="address" placeholder="123 Rizal St., Brgy. San Jose" maxlength="200" required />
+              <div class="char-counter" id="counter-address"></div>
+              <span class="field-error" id="err-address"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fe-msg"></span></span>
+            </div>
+          </div>
+
+          <!-- ── ID Verification ── -->
+          <div class="form-divider"><span>ID Verification — 3 Photos Required</span></div>
+
+          <div class="id-instructions">
+            <div class="id-instruction-item"><span class="instr-icon">☀️</span><span>Take all photos in good lighting — all text must be clearly readable.</span></div>
+            <div class="id-instruction-item"><span class="instr-icon">🔲</span><span>All four corners of the ID must be fully visible in each photo.</span></div>
+            <div class="id-instruction-item"><span class="instr-icon">🤳</span><span>For the selfie, hold the ID clearly beside your face. Both your face and the ID must be visible.</span></div>
+            <div class="id-instruction-item"><span class="instr-icon">📄</span><span>Accepted IDs: PhilSys, Passport, Driver's License, PRC, Voter's ID, SSS/GSIS, Postal ID.</span></div>
+          </div>
+
+          <div class="id-uploads-grid">
+
+            <!-- Front — NO input child inside this zone -->
+            <div class="id-upload-block">
+              <span class="upload-badge badge-required">📋 Front of ID</span>
+              <div class="id-upload-zone compact" id="uploadZoneFront">
+                <div class="upload-placeholder" id="uploadPlaceholderFront">
+                  <div class="upload-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="10" x2="22" y2="10" stroke="currentColor" stroke-width="1.5"/></svg></div>
+                  <p class="upload-title">Front side</p>
+                  <span class="upload-browse">Browse</span>
+                  <p class="upload-sub">JPG/PNG/WEBP · 5MB</p>
+                </div>
+                <div class="upload-preview" id="uploadPreviewFront" style="display:none;">
+                  <img id="previewImgFront" src="" alt="ID front preview" />
+                  <div class="preview-overlay">
+                    <button type="button" class="preview-remove" id="removePhotoFront">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <span class="field-error" id="err-idPhotoFront"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fe-msg"></span></span>
+            </div>
+
+            <!-- Back — NO input child -->
+            <div class="id-upload-block">
+              <span class="upload-badge badge-required2">🔄 Back of ID</span>
+              <div class="id-upload-zone compact" id="uploadZoneBack">
+                <div class="upload-placeholder" id="uploadPlaceholderBack">
+                  <div class="upload-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><line x1="6" y1="15" x2="10" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="6" y1="12" x2="14" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                  <p class="upload-title">Back side</p>
+                  <span class="upload-browse">Browse</span>
+                  <p class="upload-sub">JPG/PNG/WEBP · 5MB</p>
+                </div>
+                <div class="upload-preview" id="uploadPreviewBack" style="display:none;">
+                  <img id="previewImgBack" src="" alt="ID back preview" />
+                  <div class="preview-overlay">
+                    <button type="button" class="preview-remove" id="removePhotoBack">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <span class="field-error" id="err-idPhotoBack"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fe-msg"></span></span>
+            </div>
+
+            <!-- Selfie — NO input child -->
+            <div class="id-upload-block">
+              <span class="upload-badge badge-security">🤳 Selfie + ID</span>
+              <div class="id-upload-zone compact" id="uploadZoneSelfie">
+                <div class="upload-placeholder" id="uploadPlaceholderSelfie">
+                  <div class="upload-icon-wrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/></svg></div>
+                  <p class="upload-title">Selfie holding ID</p>
+                  <span class="upload-browse">Browse</span>
+                  <p class="upload-sub">JPG/PNG/WEBP · 5MB</p>
+                </div>
+                <div class="upload-preview" id="uploadPreviewSelfie" style="display:none;">
+                  <img id="previewImgSelfie" src="" alt="Selfie with ID preview" />
+                  <div class="preview-overlay">
+                    <button type="button" class="preview-remove" id="removePhotoSelfie">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <span class="field-error" id="err-idPhotoSelfie"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fe-msg"></span></span>
+            </div>
+
+          </div>
+
+          <!-- ── Account Credentials ── -->
+          <div class="form-divider"><span>Account Credentials</span></div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="juan@email.com" autocomplete="email" maxlength="254" required />
+            <div class="char-counter" id="counter-email"></div>
+            <span class="field-error" id="err-email"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fe-msg"></span></span>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-password-wrapper">
+              <input type="password" id="password" name="password" placeholder="Min. 8 characters" autocomplete="new-password" maxlength="16" required />
+              <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password">
+                <svg id="pwEyeShow" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
+                <svg id="pwEyeHide" width="16" height="16" viewBox="0 0 24 24" fill="none" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <div class="password-strength">
+              <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+              <span id="strengthLabel"></span>
+            </div>
+            <div class="char-counter" id="counter-password"></div>
+            <span class="field-error" id="err-password"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fe-msg"></span></span>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <div class="input-password-wrapper">
+              <input type="password" id="confirmPassword" name="confirm_password" placeholder="Re-enter password" autocomplete="new-password" maxlength="16" required />
+              <button type="button" class="toggle-pw" id="toggleCpw" aria-label="Show confirm password">
+                <svg id="cpwEyeShow" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
+                <svg id="cpwEyeHide" width="16" height="16" viewBox="0 0 24 24" fill="none" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <span class="field-error" id="err-confirmPassword"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fe-msg"></span></span>
+          </div>
+
+          <!-- ── Terms ── -->
+          <div class="form-group form-checkbox">
+            <label class="checkbox-label">
+              <input type="checkbox" id="terms" name="terms" required />
+              <span class="checkbox-custom"></span>
+              <span>I agree to the <a href="#" class="privacy-link" id="openPrivacy">Privacy Policy</a> and consent to my information being used for municipal election purposes.</span>
+            </label>
+            <span class="field-error" id="err-terms"><svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fe-msg"></span></span>
+          </div>
+
+          <!-- ── Submit ── -->
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <span class="btn-label">Create Account</span>
+            <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="btn-spinner"></div>
+          </button>
+
+        </form>
+
+        <p class="form-footer-note">
+          Already registered? <a href="/login">Log in here</a>
+        </p>
+
+        <div style="margin-top:1rem;text-align:center;">
+          <a href="/candidate/register" style="
+            display:inline-flex;align-items:center;gap:.5rem;
+            padding:.6rem 1.4rem;
+            border:1px solid rgba(167,139,250,.3);
+            border-radius:48px;
+            background:rgba(167,139,250,.06);
+            color:#a78bfa;
+            font-size:.83rem;font-weight:600;
+            transition:background .2s,border-color .2s,transform .2s;
+            text-decoration:none;
+          "
+          onmouseover="this.style.background='rgba(167,139,250,.12)';this.style.borderColor='rgba(167,139,250,.5)';this.style.transform='translateY(-1px)'"
+          onmouseout="this.style.background='rgba(167,139,250,.06)';this.style.borderColor='rgba(167,139,250,.3)';this.style.transform=''">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            File as a Candidate?
+          </a>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+  // ══════════════════════════════════════════
+  // ERROR / CLEAR HELPERS
+  // ══════════════════════════════════════════
+  function showErr(fieldId, msg) {
+    var el = document.getElementById('err-' + fieldId);
+    if (!el) return;
+    var t = el.querySelector('.fe-msg');
+    if (t) t.textContent = msg;
+    el.classList.add('visible');
+
+    var target;
+    if (fieldId === 'idPhotoFront')  target = document.getElementById('uploadZoneFront');
+    else if (fieldId === 'idPhotoBack')   target = document.getElementById('uploadZoneBack');
+    else if (fieldId === 'idPhotoSelfie') target = document.getElementById('uploadZoneSelfie');
+    else target = document.getElementById(fieldId);
+
+    if (target) {
+      var ringClass = (fieldId.indexOf('idPhoto') === 0) ? 'zone-invalid' : 'input-invalid';
+      target.classList.add(ringClass);
+      target.classList.remove('input-shake');
+      void target.offsetWidth;
+      target.classList.add('input-shake');
+      target.addEventListener('animationend', function() { target.classList.remove('input-shake'); }, { once: true });
+    }
+  }
+
+  function clearErr(fieldId) {
+    var el = document.getElementById('err-' + fieldId);
+    if (!el) return;
+    el.classList.remove('visible');
+    var target;
+    if (fieldId === 'idPhotoFront')  target = document.getElementById('uploadZoneFront');
+    else if (fieldId === 'idPhotoBack')   target = document.getElementById('uploadZoneBack');
+    else if (fieldId === 'idPhotoSelfie') target = document.getElementById('uploadZoneSelfie');
+    else target = document.getElementById(fieldId);
+    if (target) target.classList.remove('input-invalid', 'zone-invalid');
+  }
+
+  // ══════════════════════════════════════════
+  // CHARACTER COUNTERS
+  // ══════════════════════════════════════════
+  var LIMITS = { firstName:50, middleName:50, lastName:50, address:200, email:254, password:16, confirmPassword:16 };
+
+  function updateCounter(fieldId, len) {
+    var el = document.getElementById('counter-' + fieldId);
+    if (!el) return;
+    var max = LIMITS[fieldId]; if (!max) return;
+    el.textContent = len + ' / ' + max;
+    el.classList.toggle('visible', len > 0);
+    el.classList.remove('warn','almost');
+    if      (len >= max)            el.classList.add('warn');
+    else if (len >= max * 0.85)     el.classList.add('almost');
+  }
+
+  ['firstName','middleName','lastName','address','email'].forEach(function(id) {
+    var inp = document.getElementById(id); if (!inp) return;
+    inp.addEventListener('input', function() {
+      updateCounter(id, inp.value.length);
+      if (inp.value.trim().length > 0) clearErr(id);
+    });
+  });
+
+  ['password','confirmPassword'].forEach(function(id) {
+    var inp = document.getElementById(id); if (!inp) return;
+    inp.addEventListener('keydown', function(e) { if (e.key === ' ' || e.code === 'Space') e.preventDefault(); });
+    inp.addEventListener('input', function() {
+      var clean = inp.value.replace(/\s/g,'');
+      if (inp.value !== clean) inp.value = clean;
+      updateCounter(id, inp.value.length);
+      if (inp.value.length > 0) clearErr(id);
+    });
+    inp.addEventListener('blur', function() {
+      if (id === 'password' && inp.value.length > 0 && inp.value.length < 8)
+        showErr('password', 'Password must be at least 8 characters.');
+      if (id === 'confirmPassword' && inp.value.length > 0)
+        if (inp.value !== document.getElementById('password').value)
+          showErr('confirmPassword', 'Passwords don\'t match. Please try again.');
+    });
+  });
+
+  // ══════════════════════════════════════════
+  // PASSWORD VISIBILITY TOGGLES
+  // ══════════════════════════════════════════
+  function makeToggle(btnId, inputId, showId, hideId) {
+    document.getElementById(btnId).addEventListener('click', function() {
+      var inp = document.getElementById(inputId);
+      var hiding = inp.type === 'password';
+      inp.type = hiding ? 'text' : 'password';
+      document.getElementById(showId).style.display = hiding ? 'none' : '';
+      document.getElementById(hideId).style.display = hiding ? '' : 'none';
+    });
+  }
+  makeToggle('togglePw',  'password',        'pwEyeShow',  'pwEyeHide');
+  makeToggle('toggleCpw', 'confirmPassword', 'cpwEyeShow', 'cpwEyeHide');
+
+  // ══════════════════════════════════════════
+  // PASSWORD STRENGTH METER
+  // ══════════════════════════════════════════
+  document.getElementById('password').addEventListener('input', function() {
+    var val = this.value;
+    var fill = document.getElementById('strengthFill');
+    var label = document.getElementById('strengthLabel');
+    var score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    var levels = ['','Weak','Fair','Good','Strong'];
+    var colors = ['','#ef4444','#f97316','#facc15','#4fffb0'];
+    var widths = ['0%','25%','50%','75%','100%'];
+    fill.style.width      = val.length === 0 ? '0%' : widths[score];
+    fill.style.background = val.length === 0 ? ''   : colors[score];
+    label.textContent     = val.length === 0 ? ''   : levels[score];
+    label.style.color     = colors[score];
+  });
+
+  // ══════════════════════════════════════════
+  // FILE UPLOAD — DOUBLE-OPEN BUG FIX
+  //
+  // The inputs are declared at the TOP of the <form>, outside the
+  // zone divs. Each zone div contains ONLY the visual placeholder/
+  // preview markup — NO input child.
+  //
+  // When zone.addEventListener('click', ...) calls input.click(),
+  // there is no input child inside the zone for the browser to
+  // natively activate, so the picker opens exactly once per click.
+  // ══════════════════════════════════════════
+  function setupUpload(zoneId, inputId, placeholderId, previewId, previewImgId, removeBtnId, errFieldId) {
+    var zone        = document.getElementById(zoneId);
+    var input       = document.getElementById(inputId);
+    var placeholder = document.getElementById(placeholderId);
+    var preview     = document.getElementById(previewId);
+    var previewImg  = document.getElementById(previewImgId);
+    var removeBtn   = document.getElementById(removeBtnId);
+
+    zone.addEventListener('click', function(e) {
+      if (removeBtn.contains(e.target)) return;
+      input.click();
+    });
+
+    zone.addEventListener('dragover', function(e) { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', function() { zone.classList.remove('dragover'); });
+    zone.addEventListener('drop', function(e) {
+      e.preventDefault(); zone.classList.remove('dragover');
+      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+
+    input.addEventListener('change', function() {
+      if (input.files && input.files[0]) handleFile(input.files[0]);
+    });
+
+    removeBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      input.value = '';
+      previewImg.src = '';
+      preview.style.display = 'none';
+      placeholder.style.display = 'flex';
+      zone.classList.remove('has-file','zone-invalid');
+      clearErr(errFieldId);
+    });
+
+    function handleFile(file) {
+      if (!file.type.startsWith('image/')) { showErr(errFieldId, 'Please upload an image file (JPG, PNG, or WEBP).'); return; }
+      if (file.size > 5 * 1024 * 1024)    { showErr(errFieldId, 'File is too large. Maximum size is 5MB.'); return; }
+      clearErr(errFieldId);
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        previewImg.src = ev.target.result;
+        placeholder.style.display = 'none';
+        preview.style.display = 'flex';
+        zone.classList.add('has-file');
+        zone.classList.remove('zone-invalid');
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  setupUpload('uploadZoneFront',  'idPhotoFront',  'uploadPlaceholderFront',  'uploadPreviewFront',  'previewImgFront',  'removePhotoFront',  'idPhotoFront');
+  setupUpload('uploadZoneBack',   'idPhotoBack',   'uploadPlaceholderBack',   'uploadPreviewBack',   'previewImgBack',   'removePhotoBack',   'idPhotoBack');
+  setupUpload('uploadZoneSelfie', 'idPhotoSelfie', 'uploadPlaceholderSelfie', 'uploadPreviewSelfie', 'previewImgSelfie', 'removePhotoSelfie', 'idPhotoSelfie');
+
+  // ══════════════════════════════════════════
+  // PRIVACY POLICY OVERLAY
+  // ══════════════════════════════════════════
+  var backdrop    = document.getElementById('privacyBackdrop');
+  var openBtn     = document.getElementById('openPrivacy');
+  var closeX      = document.getElementById('privacyClose');
+  var closeFooter = document.getElementById('privacyCloseBtn');
+  function openPrivacy(e) { e.preventDefault(); backdrop.classList.add('active'); document.body.style.overflow = 'hidden'; }
+  function closePrivacy() { backdrop.classList.remove('active'); document.body.style.overflow = ''; }
+  openBtn.addEventListener('click', openPrivacy);
+  closeX.addEventListener('click', closePrivacy);
+  closeFooter.addEventListener('click', closePrivacy);
+  backdrop.addEventListener('click', function(e) { if (e.target === backdrop) closePrivacy(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closePrivacy(); });
+
+  // ══════════════════════════════════════════
+  // FORM SUBMIT VALIDATION
+  // ══════════════════════════════════════════
+  document.getElementById('registerForm').addEventListener('submit', function(e) {
+    ['firstName','lastName','dob','gender','district','address',
+     'idPhotoFront','idPhotoBack','idPhotoSelfie',
+     'email','password','confirmPassword','terms'].forEach(clearErr);
+    document.getElementById('formAlert').classList.remove('show');
+
+    var valid = true;
+    function fail(f, m) { showErr(f, m); valid = false; }
+    function val(id) { return (document.getElementById(id).value || '').trim(); }
+
+    if (!val('firstName'))             fail('firstName', 'First name is required.');
+    else if (val('firstName').length < 2) fail('firstName', 'First name must be at least 2 characters.');
+
+    if (!val('lastName'))              fail('lastName', 'Last name is required.');
+    else if (val('lastName').length < 2)  fail('lastName', 'Last name must be at least 2 characters.');
+
+    if (!val('dob')) {
+      fail('dob', 'Date of birth is required.');
+    } else {
+      var dob = new Date(val('dob'));
+      var age = new Date().getFullYear() - dob.getFullYear();
+      if (isNaN(dob.getTime()))  fail('dob', 'Enter a valid date of birth.');
+      else if (age < 15)         fail('dob', 'You must be at least 15 years old to register.');
+      else if (age > 120)        fail('dob', 'Please enter a valid date of birth.');
+    }
+
+    if (!val('gender'))   fail('gender',   'Please select a gender.');
+    if (!val('district')) fail('district', 'Please select your district.');
+    if (!val('address'))  fail('address',  'Street address is required.');
+
+    if (!document.getElementById('idPhotoFront').files  || document.getElementById('idPhotoFront').files.length  === 0) fail('idPhotoFront',  'Please upload the front of your ID.');
+    if (!document.getElementById('idPhotoBack').files   || document.getElementById('idPhotoBack').files.length   === 0) fail('idPhotoBack',   'Please upload the back of your ID.');
+    if (!document.getElementById('idPhotoSelfie').files || document.getElementById('idPhotoSelfie').files.length === 0) fail('idPhotoSelfie', 'Please upload a selfie holding your ID.');
+
+    var email = val('email');
+    if (!email)                                          fail('email', 'Email address is required.');
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail('email', 'That doesn\'t look like a valid email address.');
+
+    var pw  = document.getElementById('password').value;
+    var cpw = document.getElementById('confirmPassword').value;
+    if (!pw)                fail('password', 'Password is required.');
+    else if (pw.length < 8) fail('password', 'Password must be at least 8 characters.');
+    if (!cpw)               fail('confirmPassword', 'Please confirm your password.');
+    else if (pw !== cpw)    fail('confirmPassword', 'Passwords don\'t match. Please try again.');
+
+    if (!document.getElementById('terms').checked) fail('terms', 'You must agree to the Privacy Policy to continue.');
+
+    if (!valid) {
+      e.preventDefault();
+      var first = document.querySelector('.field-error.visible');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    document.getElementById('submitBtn').classList.add('loading');
+  });
+  </script>
+</body>
+</html>
+{{end}}
